@@ -3,7 +3,7 @@ import { LogOut, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { logout } from '@/features/auth/auth.service'
+import { logout } from '@/service/auth/auth.service'
 import { useUserAvatar } from './useUserAvatar'
 
 export default function UserAvatar() {

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
-import { getLoginErrorMessage, login } from '@/features/auth/auth.service'
-import type { LoginPayload } from '@/features/auth/types'
+import { getLoginErrorMessage, login } from '@/service/auth/auth.service'
+import type { LoginPayload } from '@/service/auth/types'
 
 const formEntrarSchema = z.object({
   email: z.email('Informe um e-mail válido.'),

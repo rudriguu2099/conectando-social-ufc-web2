@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { getResetPasswordErrorMessage, resetPassword } from '@/features/auth/auth.service'
+import { getResetPasswordErrorMessage, resetPassword } from '@/service/auth/auth.service'
 import AuthField from '@/features/auth/components/AuthField'
 import AuthFormNotice from '@/features/auth/components/AuthFormNotice'
 import AuthPasswordInput from '@/features/auth/components/AuthPasswordInput'
