@@ -13,9 +13,10 @@ import type {
 const PROJECTS_BASE_URL = '/projects'
 
 /** Lista os projetos da aba informada na vitrine. */
-export async function listProjects(tab: ProjectTab = 'available') {
+export async function listProjects(tab: ProjectTab = 'available', signal?: AbortSignal) {
   const { data } = await httpClient.get<ProjectCard[]>(PROJECTS_BASE_URL, {
     params: { tab },
+    signal,
   })
   return data
 }
