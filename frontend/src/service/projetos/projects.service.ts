@@ -1,0 +1,81 @@
+import { httpClient } from '@/service/httpClient'
+import type {
+  ApplicationPayload,
+  DemandPayload,
+  MyDemand,
+  PendingProjects,
+  Project,
+  ProjectCard,
+  ProjectReasonPayload,
+  ProjectTab,
+} from './types'
+
+const PROJECTS_BASE_URL = '/projects'
+
+/** Lista os projetos da aba informada na vitrine. */
+export async function listProjects(tab: ProjectTab = 'available') {
+  const { data } = await httpClient.get<ProjectCard[]>(PROJECTS_BASE_URL, {
+    params: { tab },
+  })
+  return data
+}
+
+/** Busca todas as demandas do parceiro autenticado. */
+export async function getMyDemands() {
+  const { data } = await httpClient.get<MyDemand[]>(`${PROJECTS_BASE_URL}/mine`)
+  return data
+}
+
+/** Busca as demandas e candidaturas pendentes do professor autenticado. */
+export async function getPendingProjects() {
+  const { data } = await httpClient.get<PendingProjects>(`${PROJECTS_BASE_URL}/pending`)
+  return data
+}
+
+/** Busca os detalhes de um projeto pelo seu identificador. */
+export async function getProject(id: string) {
+  const { data } = await httpClient.get<Project>(`${PROJECTS_BASE_URL}/${id}`)
+  return data
+}
+
+/** Envia uma nova demanda de projeto. */
+export async function createDemand(payload: DemandPayload) {
+  const { data } = await httpClient.post<Project>(PROJECTS_BASE_URL, payload)
+  return data
+}
+
+/** Aprova uma demanda que está em análise. */
+export async function approveDemand(id: string) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/approve`)
+  return data
+}
+
+/** Rejeita uma demanda, com motivo opcional. */
+export async function rejectDemand(id: string, payload: ProjectReasonPayload = {}) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/reject`, payload)
+  return data
+}
+
+/** Cancela uma demanda que ainda pode ser cancelada, com motivo opcional. */
+export async function cancelDemand(id: string, payload: ProjectReasonPayload = {}) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/cancel`, payload)
+  return data
+}
+
+/** Envia uma candidatura de equipe para um projeto disponível. */
+export async function applyToProject(id: string, payload: ApplicationPayload) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/application`, payload)
+  return data
+}
+
+/** Aprova a candidatura pendente de um projeto. */
+export async function approveApplication(id: string) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/application/approve`)
+  return data
+}
+
+/** Rejeita a candidatura pendente e devolve o projeto à vitrine. */
+export async function rejectApplication(id: string) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/application/reject`)
+  return data
+}

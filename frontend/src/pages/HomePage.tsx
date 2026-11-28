@@ -1,7 +1,7 @@
 import { ArrowLeft, Info, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import AppHeader from '@/components/layout/AppHeader'
+import AppHeader from '@/app/layouts/AppHeader'
 import { Button } from '@/components/ui/button'
 
 export default function HomePage() {

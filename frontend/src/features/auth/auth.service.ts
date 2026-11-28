@@ -64,6 +64,9 @@ export async function forgotPassword(email: string) {
 }
 
 export async function logout() {
-  await httpClient.post('/auth/logout', {}, { withCredentials: true })
-  localStorage.removeItem(localStorageKeys.ACCESS_TOKEN)
+  try {
+    await httpClient.post('/auth/logout', {}, { withCredentials: true })
+  } finally {
+    localStorage.removeItem(localStorageKeys.ACCESS_TOKEN)
+  }
 }

@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import AppHeader from '@/components/layout/AppHeader'
+import AppHeader from '@/app/layouts/AppHeader'
 
 export default function MeusProjetosPage() {
   return (

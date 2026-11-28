@@ -1,0 +1,118 @@
+export type ProjectStatus =
+  | 'IN_REVIEW'
+  | 'REJECTED'
+  | 'AVAILABLE'
+  | 'AWAITING_APPROVAL'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELED'
+
+export type ProjectPhase = 'REQUIREMENTS' | 'DESIGN' | 'DEVELOPMENT' | 'VALIDATION'
+export type ProjectTab = 'available' | 'in-progress' | 'completed'
+
+export type ProjectPerson = {
+  id: string
+  name: string
+}
+
+export type ProjectTeamMember = ProjectPerson & {
+  teamRole: string
+}
+
+export type ProjectCard = {
+  id: string
+  title: string
+  organization: string
+  partnerType: string
+  status: ProjectStatus
+  phase: ProjectPhase | null
+  semester: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type MyDemand = ProjectCard & {
+  statusReason: string | null
+  professor: ProjectPerson | null
+  teamSize: number
+}
+
+export type PendingApplication = ProjectCard & {
+  discipline: string
+  applicant: ProjectPerson | null
+  appliedAt: string
+  teamSize: number
+}
+
+export type ProjectPermissions = {
+  review: boolean
+  apply: boolean
+  reviewApplication: boolean
+  cancel: boolean
+}
+
+export type ProjectContact = {
+  name: string
+  email: string
+  phone: string | null
+} | null
+
+export type ProjectApplication = {
+  applicant: ProjectPerson | null
+  appliedAt: string
+  professor: ProjectPerson | null
+  discipline: string
+  semester: string
+  team: ProjectTeamMember[]
+} | null
+
+export type Project = ProjectCard & {
+  statusReason: string | null
+  problem: string
+  affected: string
+  expectedOutcome: string
+  currentSituation: string | null
+  availability: string | null
+  repoUrl: string | null
+  figmaUrl: string | null
+  professor: ProjectPerson | null
+  discipline: string | null
+  team: ProjectTeamMember[]
+  contact: ProjectContact
+  application: ProjectApplication
+  permissions: ProjectPermissions
+}
+
+export type DemandPayload = {
+  title: string
+  problem: string
+  affected: string
+  currentSituation?: string
+  expectedOutcome: string
+  availability?: string
+}
+
+export type ApplicationMemberPayload = {
+  email: string
+  teamRole: string
+}
+
+export type ApplicationPayload = {
+  teamRole: string
+  members: ApplicationMemberPayload[]
+  professorId: string
+  discipline: string
+  semester: string
+}
+
+export type ProjectReasonPayload = {
+  reason?: string
+}
+
+export type PendingProjects = {
+  demands: ProjectCard[]
+  applications: PendingApplication[]
+}
+
+// Mantem a nomenclatura antiga para codigo que ainda usa o tipo em minusculo.
+export type projectStatus = ProjectStatus

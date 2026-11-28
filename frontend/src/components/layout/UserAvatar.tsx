@@ -1,55 +1,28 @@
 import { Menu } from '@base-ui/react/menu'
 import { LogOut, UserRound } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { localStorageKeys } from '@/app/config/localStorageKeys'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { logout } from '@/features/auth/auth.service'
-import { httpClient } from '@/service/httpClient'
+import { useUserAvatar } from './useUserAvatar'
 
 export default function UserAvatar() {
-  const [name, setName] = useState<string | null>(null)
   const [isSigningOut, setIsSigningOut] = useState(false)
-  const [logoutError, setLogoutError] = useState<string | null>(null)
+  const { name, initials, loadError } = useUserAvatar()
   const navigate = useNavigate()
 
   async function handleLogout() {
     if (isSigningOut) return
-    setLogoutError(null)
     setIsSigningOut(true)
     try {
       await logout()
       navigate('/', { replace: true })
     } catch {
-      setLogoutError('Não foi possível sair. Tente novamente.')
+      navigate('/', { replace: true, state: { logoutError: true } })
     } finally {
       setIsSigningOut(false)
     }
   }
-
-  useEffect(() => {
-    if (!localStorage.getItem(localStorageKeys.ACCESS_TOKEN)) return
-    const controller = new AbortController()
-
-    httpClient
-      .get<{ name: string }>('/users/me', { signal: controller.signal })
-      .then(({ data }) => {
-        if (!controller.signal.aborted) setName(data.name)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setName(null)
-      })
-
-    return () => controller.abort()
-  }, [])
-
-  const words = name?.trim().split(/\s+/).filter(Boolean) ?? []
-  const initials =
-    words.length > 0
-      ? `${words[0][0]}${words.length > 1 ? words[words.length - 1][0] : ''}`.toLocaleUpperCase(
-          'pt-BR',
-        )
-      : null
 
   return (
     <div className="ml-auto">
@@ -72,6 +45,11 @@ export default function UserAvatar() {
                   {name}
                 </p>
               )}
+              {loadError && (
+                <p role="alert" className="px-3 py-2 text-red-700">
+                  Não foi possível carregar o nome do usuário.
+                </p>
+              )}
               <Menu.Item
                 onClick={handleLogout}
                 disabled={isSigningOut}
@@ -81,11 +59,6 @@ export default function UserAvatar() {
                 <LogOut aria-hidden="true" className="size-4" />
                 {isSigningOut ? 'Saindo...' : 'Sair'}
               </Menu.Item>
-              {logoutError && (
-                <p role="alert" className="px-3 py-2 text-red-700">
-                  {logoutError}
-                </p>
-              )}
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>

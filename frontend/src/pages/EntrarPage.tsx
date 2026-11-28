@@ -10,6 +10,11 @@ export default function EntrarPage() {
       {state?.passwordResetSuccess === true && (
         <AuthFormNotice>Senha alterada com sucesso. Entre com sua nova senha.</AuthFormNotice>
       )}
+      {state?.logoutError === true && (
+        <AuthFormNotice>
+          Sessão local encerrada, mas não foi possível confirmar a saída no servidor.
+        </AuthFormNotice>
+      )}
       <FormEntrar />
 
       <div className="space-y-8 pt-2 text-center">
