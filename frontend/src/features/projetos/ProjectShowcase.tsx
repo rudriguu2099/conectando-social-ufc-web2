@@ -62,9 +62,7 @@ export default function ProjectShowcase() {
             ))}
           </div>
         ) : (
-          <p className="py-6 text-sm text-slate-600">
-            Nenhum projeto nesta categoria no momento.
-          </p>
+          <p className="py-6 text-sm text-slate-600">Nenhum projeto nesta categoria no momento.</p>
         )}
       </section>
     </main>
