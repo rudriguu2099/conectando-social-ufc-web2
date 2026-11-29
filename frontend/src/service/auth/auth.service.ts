@@ -1,7 +1,13 @@
 import axios from 'axios'
 import { localStorageKeys } from '@/app/config/localStorageKeys'
 import { httpClient } from '@/service/httpClient'
-import type { LoginPayload, LoginSession, SignupPayload, SignupSession } from './types'
+import type {
+  LoginPayload,
+  LoginSession,
+  ResetPasswordPayload,
+  SignupPayload,
+  SignupSession,
+} from './types'
 
 export async function login(payload: LoginPayload) {
   const { data: session } = await httpClient.post<LoginSession>('/auth/login', payload, {
@@ -15,6 +21,16 @@ export async function signup(payload: SignupPayload) {
   const { data: session } = await httpClient.post<SignupSession>('/auth/signup', payload, {
     withCredentials: true,
   })
+  localStorage.setItem(localStorageKeys.ACCESS_TOKEN, session.accessToken)
+  return session
+}
+
+export async function refreshSession() {
+  const { data: session } = await httpClient.post<LoginSession>(
+    '/auth/refresh',
+    {},
+    { withCredentials: true },
+  )
   localStorage.setItem(localStorageKeys.ACCESS_TOKEN, session.accessToken)
   return session
 }
@@ -39,4 +55,28 @@ export function getSignupErrorMessage(error: unknown) {
     return error.response?.data.error ?? 'Não foi possível criar a conta.'
   }
   return 'Não foi possível criar a conta. Tente novamente.'
+}
+
+export async function resetPassword(payload: ResetPasswordPayload) {
+  await httpClient.post('/auth/reset-password', payload)
+  localStorage.removeItem(localStorageKeys.ACCESS_TOKEN)
+}
+
+export function getResetPasswordErrorMessage(error: unknown) {
+  if (axios.isAxiosError<{ error?: string }>(error)) {
+    return error.response?.data.error ?? 'Não foi possível salvar a senha. Tente novamente.'
+  }
+  return 'Não foi possível salvar a senha. Verifique sua conexão e tente novamente.'
+}
+
+export async function forgotPassword(email: string) {
+  await httpClient.post('/auth/forgot-password', { email })
+}
+
+export async function logout() {
+  try {
+    await httpClient.post('/auth/logout', {}, { withCredentials: true })
+  } finally {
+    localStorage.removeItem(localStorageKeys.ACCESS_TOKEN)
+  }
 }
