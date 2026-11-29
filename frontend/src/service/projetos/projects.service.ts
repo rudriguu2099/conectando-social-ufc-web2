@@ -45,6 +45,11 @@ export async function createDemand(payload: DemandPayload) {
   return data
 }
 
+/** Exclui uma demanda. O endpoint ainda precisa ser implementado no backend. */
+export async function deleteDemand(id: string) {
+  await httpClient.delete(`${PROJECTS_BASE_URL}/${id}`)
+}
+
 /** Aprova uma demanda que está em análise. */
 export async function approveDemand(id: string) {
   const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/approve`)

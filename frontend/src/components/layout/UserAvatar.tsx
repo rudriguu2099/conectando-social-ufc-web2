@@ -4,11 +4,15 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { logout } from '@/service/auth/auth.service'
-import { useUserAvatar } from './useUserAvatar'
 
-export default function UserAvatar() {
+type UserAvatarProps = {
+  name: string | null
+  initials: string | null
+  loadError: boolean
+}
+
+export default function UserAvatar({ name, initials, loadError }: UserAvatarProps) {
   const [isSigningOut, setIsSigningOut] = useState(false)
-  const { name, initials, loadError } = useUserAvatar()
   const navigate = useNavigate()
 
   async function handleLogout() {
