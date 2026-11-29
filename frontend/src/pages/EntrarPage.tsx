@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import AuthFormNotice from '@/features/auth/components/AuthFormNotice'
+import DemoCredentials from '@/features/entrar/components/DemoCredentials'
 import FormEntrar from '@/features/entrar/FormEntrar'
 
 export default function EntrarPage() {
@@ -16,6 +17,7 @@ export default function EntrarPage() {
         </AuthFormNotice>
       )}
       <FormEntrar />
+      <DemoCredentials />
 
       <div className="space-y-8 pt-2 text-center">
         <Link
