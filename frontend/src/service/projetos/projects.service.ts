@@ -46,7 +46,7 @@ export async function createDemand(payload: DemandPayload) {
   return data
 }
 
-/** Exclui uma demanda. O endpoint ainda precisa ser implementado no backend. */
+/** Apaga uma demanda que nunca teve equipe (em análise, rejeitada ou cancelada). */
 export async function deleteDemand(id: string) {
   await httpClient.delete(`${PROJECTS_BASE_URL}/${id}`)
 }
