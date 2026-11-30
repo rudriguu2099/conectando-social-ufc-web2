@@ -363,6 +363,9 @@ export async function replaceTeam(id: string, members: MemberInput[], user: Logg
   const project = await findVisible(id, user)
   policy.assertCan('edit', project, user)
   const team = await resolveTeam(members)
+  // a student leaving the team would lose access on the spot
+  if (!policy.isResponsible(project, user) && !team.some((m) => m.userId === user.id))
+    throw new HttpError(400, 'Você não pode sair da equipe; peça ao professor responsável.')
   await prisma.$transaction(async (db) => {
     await touchInProgress(db, id)
     await db.projectMember.deleteMany({ where: { projectId: id } })

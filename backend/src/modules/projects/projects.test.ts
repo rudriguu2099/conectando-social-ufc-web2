@@ -412,6 +412,8 @@ test('team: edited as a whole by members or the professor, never empty', async (
     400,
     'not a student',
   )
+  const withoutAna = [{ email: users.bruno.email, teamRole: 'Dev' }]
+  assert.equal((await put(url, 'ana', { members: withoutAna })).status, 400, 'student leaving')
 
   // e-mails only for who edits the team
   assert.equal((await get(`/projects/${id}`, 'ana')).body.team[0].email, users.ana.email)

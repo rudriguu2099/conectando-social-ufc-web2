@@ -363,7 +363,9 @@ export const projectsDocs = {
         },
         responses: {
           200: project,
-          400: error('Equipe vazia, e-mail repetido ou sem conta de aluno'),
+          400: error(
+            'Equipe vazia, e-mail repetido, sem conta de aluno ou aluno se tirando da equipe',
+          ),
           401: unauthorized,
           403: error('Fora da equipe'),
           404: notFound,
