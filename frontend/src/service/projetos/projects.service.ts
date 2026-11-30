@@ -3,6 +3,7 @@ import type {
   ApplicationPayload,
   DemandPayload,
   MyDemand,
+  MyProject,
   PendingProjects,
   Project,
   ProjectCard,
@@ -45,6 +46,11 @@ export async function createDemand(payload: DemandPayload) {
   return data
 }
 
+/** Exclui uma demanda. O endpoint ainda precisa ser implementado no backend. */
+export async function deleteDemand(id: string) {
+  await httpClient.delete(`${PROJECTS_BASE_URL}/${id}`)
+}
+
 /** Aprova uma demanda que está em análise. */
 export async function approveDemand(id: string) {
   const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/approve`)
@@ -78,5 +84,10 @@ export async function approveApplication(id: string) {
 /** Rejeita a candidatura pendente e devolve o projeto à vitrine. */
 export async function rejectApplication(id: string) {
   const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/application/reject`)
+  return data
+}
+
+export async function getMyProjects(signal?: AbortSignal) {
+  const { data } = await httpClient.get<MyProject[]>(`${PROJECTS_BASE_URL}/mine`, { signal })
   return data
 }

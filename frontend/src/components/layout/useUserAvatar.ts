@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { localStorageKeys } from '@/app/config/localStorageKeys'
+import type { UserRole } from '@/service/users/types'
 import { getCurrentUser } from '@/service/users/users.service'
 
 export function useUserAvatar() {
   const [name, setName] = useState<string | null>(null)
+  const [role, setRole] = useState<UserRole | null>(null)
   const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
@@ -12,7 +14,10 @@ export function useUserAvatar() {
 
     getCurrentUser(controller.signal)
       .then((user) => {
-        if (!controller.signal.aborted) setName(user.name)
+        if (!controller.signal.aborted) {
+          setName(user.name)
+          setRole(user.role)
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setLoadError(true)
@@ -29,5 +34,5 @@ export function useUserAvatar() {
         )
       : null
 
-  return { name, initials, loadError }
+  return { name, initials, loadError, role }
 }

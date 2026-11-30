@@ -31,6 +31,13 @@ export type ProjectCard = {
   updatedAt: string
 }
 
+export type MyProject = ProjectCard & {
+  statusReason: string | null
+  appliedAt: string | null
+  professor: ProjectPerson | null
+  myRole: string | null
+}
+
 export type MyDemand = ProjectCard & {
   statusReason: string | null
   professor: ProjectPerson | null
