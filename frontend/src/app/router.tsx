@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import AppLayout from '@/app/layouts/AppLayout'
 import AuthLayout from '@/app/layouts/AuthLayout'
+import CandidaturaPage from '@/pages/CandidaturaPage'
 import CriarConta from '@/pages/CriarConta'
 import EntrarPage from '@/pages/EntrarPage'
 import EsqueciSenhaPage from '@/pages/EsqueciSenhaPage'
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { path: '/home', element: <HomePage /> },
+      { path: '/projetos/:id/candidatura', element: <CandidaturaPage /> },
       { path: '/minhas-demandas', element: <MinhasDemandasPage /> },
       { path: '/meus-projetos', element: <MeusProjetosPage /> },
       { path: '/pendencias', element: <PendenciasPage /> },

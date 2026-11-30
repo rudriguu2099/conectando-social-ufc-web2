@@ -1,10 +1,11 @@
 import { ArrowLeft } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import MyProjectCard from '@/features/projetos/components/MyProjectCard'
 import { useMyProjects } from '@/features/projetos/useMyProjects'
 
 export default function MeusProjetosPage() {
+  const { state } = useLocation()
   const { projects, isLoading, error, refresh } = useMyProjects()
   return (
     <main className="mx-auto max-w-5xl px-5 py-7 sm:px-8 sm:py-9">
@@ -22,6 +23,14 @@ export default function MeusProjetosPage() {
         Acompanhe os projetos dos quais você participa.
       </p>
 
+      {state?.applicationSubmitted === true && (
+        <p
+          role="status"
+          className="mt-5 rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900"
+        >
+          Candidatura enviada. Aguarde a aprovação do professor responsável.
+        </p>
+      )}
       <section aria-label="Lista de projetos" aria-live="polite" className="mt-8">
         {isLoading ? (
           <p role="status" className="py-6 text-sm text-slate-600">
