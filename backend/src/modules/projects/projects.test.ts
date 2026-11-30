@@ -502,7 +502,9 @@ test('complete: only the responsible professor, with both links; then read-only'
     ).status,
     409,
   )
+  const files = await readdir(process.env.UPLOAD_DIR as string)
   assert.equal((await upload(id, 'ana', 'tarde.pdf')).status, 409)
+  assert.deepEqual(await readdir(process.env.UPLOAD_DIR as string), files, 'no orphan file')
   const file = `/projects/${id}/attachments/${attachment.id}`
   assert.equal((await del(file, 'carla')).status, 409)
   const download = await fetch(base + file, {
