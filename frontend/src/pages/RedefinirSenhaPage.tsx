@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { getResetPasswordErrorMessage, resetPassword } from '@/service/auth/auth.service'
 import AuthField from '@/features/auth/components/AuthField'
 import AuthFormNotice from '@/features/auth/components/AuthFormNotice'
 import AuthPasswordInput from '@/features/auth/components/AuthPasswordInput'
 import AuthSubmitButton from '@/features/auth/components/AuthSubmitButton'
+import { getResetPasswordErrorMessage, resetPassword } from '@/service/auth/auth.service'
 
 export default function RedefinirSenhaPage() {
   const { hash } = useLocation()

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { forgotPassword } from '@/service/auth/auth.service'
 import AuthField from '@/features/auth/components/AuthField'
 import AuthFormNotice from '@/features/auth/components/AuthFormNotice'
 import AuthInput from '@/features/auth/components/AuthInput'
 import AuthSubmitButton from '@/features/auth/components/AuthSubmitButton'
+import { forgotPassword } from '@/service/auth/auth.service'
 
 export default function EsqueciSenhaPage() {
   const [notice, setNotice] = useState<string | null>(null)
