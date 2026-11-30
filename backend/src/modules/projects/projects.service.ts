@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import type { Prisma, ProjectStatus } from '@prisma/client'
+import { Prisma, type ProjectStatus } from '@prisma/client'
 import { HttpError } from '../../lib/http-error.ts'
 import { prisma } from '../../lib/prisma.ts'
 import type { Viewer } from './projects.policy.ts'
@@ -9,7 +9,10 @@ import * as policy from './projects.policy.ts'
 import {
   type ApplicationInput,
   type AttachmentInput,
+  type AttachmentUpdate,
   type DemandInput,
+  extensionOf,
+  MAX_TEAM,
   type MemberInput,
   type ProjectUpdate,
   TABS,
@@ -77,6 +80,7 @@ async function listDemands(user: LoggedUser) {
       statusReason,
       professor: hasTeam ? professor : null,
       teamSize: hasTeam ? _count.members : 0,
+      canRemove: policy.isRemovable(p, _count.members),
     }
   })
 }
@@ -219,7 +223,7 @@ export async function getById(id: string, viewer: Viewer) {
     currentSituation: contactVisible ? p.currentSituation : null,
     // null = not for this viewer (RN09)
     attachments: policy.canSeeAttachments(p, viewer)
-      ? p.attachments.map((a) => ({ ...a, canDelete: canDeleteAttachment(p, a, viewer) }))
+      ? p.attachments.map((a) => ({ ...a, canDelete: canManageAttachment(p, a, viewer) }))
       : null,
     permissions: policy.permissionsFor(p, viewer),
   }
@@ -266,6 +270,16 @@ export const rejectDemand = (id: string, reason: string | null, user: LoggedUser
 
 export const cancelDemand = (id: string, reason: string | null, user: LoggedUser) =>
   changeStatus('cancel', id, user, { status: 'CANCELED', statusReason: reason, phase: null })
+
+// the write repeats the conditions, so a demand that just got a team is not deleted
+export async function deleteDemand(id: string, user: LoggedUser) {
+  const project = await findVisible(id, user)
+  policy.assertCan('remove', project, user)
+  const { count } = await prisma.project.deleteMany({
+    where: { id, partnerId: user.id, status: project.status, members: { none: {} } },
+  })
+  if (!count) throw policy.conflict('remove')
+}
 
 // application
 
@@ -374,6 +388,74 @@ export async function replaceTeam(id: string, members: MemberInput[], user: Logg
   return getById(id, user)
 }
 
+// one member at a time (RF13); PUT /team replaces the whole team
+
+// the same team the project page shows to this viewer
+export async function listTeam(id: string, viewer: Viewer) {
+  const project = await getById(id, viewer)
+  return project.application?.team ?? project.team
+}
+
+function findMember(project: { members: { userId: string }[] }, userId: string) {
+  const member = UUID_RE.test(userId) && project.members.find((m) => m.userId === userId)
+  if (!member) throw new HttpError(404, 'Membro não encontrado na equipe.')
+  return member
+}
+
+const isUniqueViolation = (err: unknown) =>
+  err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002'
+
+export async function addMember(id: string, input: MemberInput, user: LoggedUser) {
+  const project = await findVisible(id, user)
+  policy.assertCan('edit', project, user)
+  const [member] = await resolveTeam([input])
+  if (project.members.some((m) => m.userId === member.userId))
+    throw new HttpError(409, 'Este aluno já está na equipe.')
+  if (project.members.length >= MAX_TEAM)
+    throw new HttpError(409, `A equipe pode ter até ${MAX_TEAM} pessoas.`)
+  try {
+    await prisma.$transaction(async (db) => {
+      await touchInProgress(db, id)
+      await db.projectMember.create({ data: { ...member, projectId: id } })
+    })
+  } catch (err) {
+    if (isUniqueViolation(err)) throw new HttpError(409, 'Este aluno já está na equipe.')
+    throw err
+  }
+  return getById(id, user)
+}
+
+export async function updateMember(id: string, userId: string, teamRole: string, user: LoggedUser) {
+  const project = await findVisible(id, user)
+  policy.assertCan('edit', project, user)
+  findMember(project, userId)
+  await prisma.$transaction(async (db) => {
+    await touchInProgress(db, id)
+    await db.projectMember.update({
+      where: { projectId_userId: { projectId: id, userId } },
+      data: { teamRole },
+    })
+  })
+  return getById(id, user)
+}
+
+export async function removeMember(id: string, userId: string, user: LoggedUser) {
+  const project = await findVisible(id, user)
+  policy.assertCan('edit', project, user)
+  findMember(project, userId)
+  // same rules as PUT /team: a student can't leave, and the team is never empty
+  if (userId === user.id && !policy.isResponsible(project, user))
+    throw new HttpError(400, 'Você não pode sair da equipe; peça ao professor responsável.')
+  await prisma.$transaction(async (db) => {
+    await touchInProgress(db, id)
+    await db.projectMember.delete({ where: { projectId_userId: { projectId: id, userId } } })
+    // counted after the delete, so two removals at once can't empty the team
+    if (!(await db.projectMember.count({ where: { projectId: id } })))
+      throw new HttpError(400, 'A equipe precisa de pelo menos um membro.')
+  })
+  return getById(id, user)
+}
+
 export async function completeProject(id: string, user: LoggedUser) {
   const project = await findVisible(id, user)
   policy.assertCan('complete', project, user)
@@ -388,7 +470,7 @@ export async function completeProject(id: string, user: LoggedUser) {
 const uploadDir = () => process.env.UPLOAD_DIR || 'uploads'
 const filePath = (attachmentId: string) => path.join(uploadDir(), attachmentId)
 
-function canDeleteAttachment(
+function canManageAttachment(
   p: Parameters<typeof policy.permissionsFor>[0],
   a: { uploadedBy: { id: string } },
   viewer: Viewer,
@@ -436,6 +518,33 @@ async function findAttachment(id: string, attachmentId: string, viewer: Viewer) 
   return { project, attachment }
 }
 
+export async function listAttachments(id: string, viewer: Viewer) {
+  const { attachments } = await getById(id, viewer)
+  if (!attachments) throw new HttpError(403, 'Você não tem permissão para ver os anexos.')
+  return attachments
+}
+
+export async function updateAttachment(
+  id: string,
+  attachmentId: string,
+  data: AttachmentUpdate,
+  user: LoggedUser,
+) {
+  const { project, attachment } = await findAttachment(id, attachmentId, user)
+  policy.assertCan('edit', project, user)
+  if (!canManageAttachment(project, attachment, user))
+    throw new HttpError(403, 'Só quem enviou ou o professor responsável altera o anexo.')
+  // the file stays the same, so its extension (and mime type) can't change
+  const extension = extensionOf(attachment.fileName)
+  if (data.fileName !== undefined && extensionOf(data.fileName) !== extension)
+    throw new HttpError(400, `Mantenha a extensão .${extension} no nome do arquivo.`)
+  await prisma.$transaction(async (db) => {
+    await touchInProgress(db, id)
+    await db.attachment.update({ where: { id: attachmentId }, data })
+  })
+  return getById(id, user)
+}
+
 export async function getAttachmentFile(id: string, attachmentId: string, viewer: Viewer) {
   const { attachment } = await findAttachment(id, attachmentId, viewer)
   return { path: path.resolve(filePath(attachment.id)), fileName: attachment.fileName }
@@ -444,7 +553,7 @@ export async function getAttachmentFile(id: string, attachmentId: string, viewer
 export async function removeAttachment(id: string, attachmentId: string, user: LoggedUser) {
   const { project, attachment } = await findAttachment(id, attachmentId, user)
   policy.assertCan('edit', project, user)
-  if (!canDeleteAttachment(project, attachment, user))
+  if (!canManageAttachment(project, attachment, user))
     throw new HttpError(403, 'Só quem enviou ou o professor responsável remove o anexo.')
   await prisma.$transaction(async (db) => {
     await touchInProgress(db, id)

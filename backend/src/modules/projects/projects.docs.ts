@@ -47,6 +47,9 @@ const boolean = { type: 'boolean' }
 const notFound = error('Projeto não encontrado')
 const notInProgress = error('O projeto não está em andamento')
 const attachmentParam = { ...idParam, name: 'attachmentId' }
+const userParam = { ...idParam, name: 'userId', description: 'Id do aluno (o `id` de `team`)' }
+const category = { type: 'string', enum: ['REQUIREMENTS', 'DESIGN', 'CODE', 'REPORT', 'OTHER'] }
+const teamRole = { type: 'string', maxLength: 60, example: 'Front-end' }
 const status = {
   type: 'string',
   enum: [
@@ -92,6 +95,7 @@ export const projectsDocs = {
         statusReason: nullable,
         professor: person,
         teamSize: { type: 'integer' },
+        canRemove: { ...boolean, description: 'Pode ser apagada (DELETE /api/projects/{id})' },
       },
     },
     MyProject: {
@@ -113,7 +117,7 @@ export const projectsDocs = {
         fileName: string,
         mimeType: string,
         size: { type: 'integer', description: 'Bytes' },
-        category: { type: 'string', enum: ['REQUIREMENTS', 'DESIGN', 'CODE', 'REPORT', 'OTHER'] },
+        category,
         createdAt: date,
         uploadedBy: person,
         canDelete: boolean,
@@ -184,6 +188,7 @@ export const projectsDocs = {
               ...boolean,
               description: 'Também exige repoUrl e figmaUrl preenchidos',
             },
+            remove: { ...boolean, description: 'Apagar a demanda (parceiro dono)' },
           },
         },
       },
@@ -334,8 +339,58 @@ export const projectsDocs = {
           409: notInProgress,
         },
       },
+      delete: {
+        tags: ['Projects'],
+        summary: 'Apaga a demanda (parceiro dono)',
+        description:
+          'Só enquanto ela nunca teve equipe: Em análise, Rejeitada ou Cancelada antes da candidatura. Depois disso, use cancelar, que guarda o histórico.',
+        security,
+        parameters: [idParam],
+        responses: {
+          204: { description: 'Demanda apagada' },
+          401: unauthorized,
+          403: error('Só o parceiro dono'),
+          404: notFound,
+          409: error('Disponível, com equipe ou já em andamento'),
+        },
+      },
     },
     '/api/projects/{id}/team': {
+      get: {
+        tags: ['Projects'],
+        summary: 'Equipe do projeto (login opcional)',
+        description:
+          'A mesma equipe da página do projeto. Antes da aprovação, só a equipe e o professor indicado a veem; o e-mail só vem para quem edita a equipe.',
+        security: [{}, ...security],
+        parameters: [idParam],
+        responses: {
+          200: ok('Membros', team),
+          401: error('Token enviado, mas vencido ou inválido'),
+          404: notFound,
+        },
+      },
+      post: {
+        tags: ['Projects'],
+        summary: 'Adiciona um membro (equipe e professor responsável)',
+        security,
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: json({
+            type: 'object',
+            required: ['email', 'teamRole'],
+            properties: { email: { type: 'string', format: 'email' }, teamRole },
+          }),
+        },
+        responses: {
+          201: ok('Projeto com o novo membro', ref('Project')),
+          400: error('E-mail inválido, sem função ou sem conta de aluno'),
+          401: unauthorized,
+          403: error('Fora da equipe'),
+          404: notFound,
+          409: error('Já está na equipe, equipe cheia (20) ou projeto fora de andamento'),
+        },
+      },
       put: {
         tags: ['Projects'],
         summary: 'Substitui a equipe inteira (equipe e professor responsável)',
@@ -373,6 +428,41 @@ export const projectsDocs = {
         },
       },
     },
+    '/api/projects/{id}/team/{userId}': {
+      patch: {
+        tags: ['Projects'],
+        summary: 'Muda a função de um membro (equipe e professor responsável)',
+        security,
+        parameters: [idParam, userParam],
+        requestBody: {
+          required: true,
+          content: json({ type: 'object', required: ['teamRole'], properties: { teamRole } }),
+        },
+        responses: {
+          200: project,
+          400: error('Sem função'),
+          401: unauthorized,
+          403: error('Fora da equipe'),
+          404: error('Projeto ou membro não encontrado'),
+          409: notInProgress,
+        },
+      },
+      delete: {
+        tags: ['Projects'],
+        summary: 'Tira um membro da equipe (equipe e professor responsável)',
+        description: 'O aluno não tira a si mesmo, e a equipe nunca fica vazia.',
+        security,
+        parameters: [idParam, userParam],
+        responses: {
+          200: project,
+          400: error('Aluno se tirando da equipe ou último membro'),
+          401: unauthorized,
+          403: error('Fora da equipe'),
+          404: error('Projeto ou membro não encontrado'),
+          409: notInProgress,
+        },
+      },
+    },
     '/api/projects/{id}/complete': {
       post: {
         tags: ['Projects'],
@@ -389,6 +479,18 @@ export const projectsDocs = {
       },
     },
     '/api/projects/{id}/attachments': {
+      get: {
+        tags: ['Projects'],
+        summary: 'Lista os anexos (alunos, professores e o parceiro dono)',
+        security,
+        parameters: [idParam],
+        responses: {
+          200: ok('Anexos em ordem de envio', list('Attachment')),
+          401: unauthorized,
+          403: error('Parceiro de outro projeto'),
+          404: notFound,
+        },
+      },
       post: {
         tags: ['Projects'],
         summary: 'Envia um anexo (equipe e professor responsável)',
@@ -402,7 +504,7 @@ export const projectsDocs = {
             name: 'category',
             in: 'query',
             required: true,
-            schema: { type: 'string', enum: ['REQUIREMENTS', 'DESIGN', 'CODE', 'REPORT', 'OTHER'] },
+            schema: category,
           },
         ],
         requestBody: {
@@ -436,6 +538,32 @@ export const projectsDocs = {
           },
           401: unauthorized,
           404: error('Projeto ou anexo não encontrado'),
+        },
+      },
+      patch: {
+        tags: ['Projects'],
+        summary:
+          'Renomeia ou muda a categoria de um anexo (quem enviou ou o professor responsável)',
+        description: 'Só muda o que for enviado. O nome novo mantém a extensão do arquivo.',
+        security,
+        parameters: [idParam, attachmentParam],
+        requestBody: {
+          required: true,
+          content: json({
+            type: 'object',
+            properties: {
+              fileName: { type: 'string', example: 'requisitos-v2.pdf' },
+              category,
+            },
+          }),
+        },
+        responses: {
+          200: project,
+          400: error('Extensão diferente, categoria inválida ou nada para alterar'),
+          401: unauthorized,
+          403: error('Sem permissão'),
+          404: error('Projeto ou anexo não encontrado'),
+          409: notInProgress,
         },
       },
       delete: {

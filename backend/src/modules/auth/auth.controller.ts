@@ -23,6 +23,8 @@ function sendSession(res: Response, { refreshToken, ...body }: authService.Sessi
   res.status(status).json(body)
 }
 
+export const clearRefreshCookie = (res: Response) => res.clearCookie(REFRESH_COOKIE, cookieOptions)
+
 function readRefreshCookie(req: Request) {
   return req.headers.cookie?.match(new RegExp(`(?:^|;\\s*)${REFRESH_COOKIE}=([^;]+)`))?.[1]
 }
@@ -40,14 +42,14 @@ export async function refresh(req: Request, res: Response) {
   try {
     sendSession(res, await authService.refresh(readRefreshCookie(req)))
   } catch (e) {
-    if (e instanceof HttpError) res.clearCookie(REFRESH_COOKIE, cookieOptions)
+    if (e instanceof HttpError) clearRefreshCookie(res)
     throw e
   }
 }
 
 export async function logout(req: Request, res: Response) {
   await authService.logout(readRefreshCookie(req))
-  res.clearCookie(REFRESH_COOKIE, cookieOptions)
+  clearRefreshCookie(res)
   res.status(204).end()
 }
 

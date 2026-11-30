@@ -1,6 +1,6 @@
 # Documento de Requisitos: Conectando Social UFC
 
-Versão de 23/11/2026.
+Versão de 30/11/2026.
 
 O MVP tem 22 requisitos funcionais, 19 essenciais e 3 que podem ser cortados se o prazo apertar, distribuídos em 10 telas e 4 tabelas.
 
@@ -36,7 +36,10 @@ Visitantes só leem, e parceiros enviam e acompanham as próprias demandas; um p
 | Registrar link do repositório | Não | Não | Só o responsável | Não |
 | Concluir ou cancelar projeto em andamento | Não | Não | Só o responsável | Não |
 | Cancelar demanda em análise ou disponível | Não | Não | Só disponível | Só a própria |
+| Apagar demanda que nunca teve equipe (em análise, rejeitada ou cancelada) | Não | Não | Não | Só a própria |
 | Recuperar a própria senha por e-mail | Não | Sim | Sim | Sim |
+| Editar o próprio perfil (nome e dados do perfil, sem e-mail e senha) | Não | Sim | Sim | Sim |
+| Apagar a própria conta, com a senha, se ela não estiver ligada a nenhum projeto | Não | Sim | Sim | Sim |
 
 ## Requisitos funcionais
 
