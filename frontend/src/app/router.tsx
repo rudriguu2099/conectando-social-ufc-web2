@@ -1,16 +1,26 @@
 import { createBrowserRouter } from 'react-router-dom'
+import AppLayout from '@/app/layouts/AppLayout'
 import AuthLayout from '@/app/layouts/AuthLayout'
 import CriarConta from '@/pages/CriarConta'
 import EntrarPage from '@/pages/EntrarPage'
 import EsqueciSenhaPage from '@/pages/EsqueciSenhaPage'
 import HomePage from '@/pages/HomePage'
 import MeusProjetosPage from '@/pages/MeusProjetosPage'
+import MinhasDemandasPage from '@/pages/MinhasDemandasPage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import PendenciasPage from '@/pages/PendenciasPage'
 import RedefinirSenhaPage from '@/pages/RedefinirSenhaPage'
 
 export const router = createBrowserRouter([
-  { path: '/home', element: <HomePage /> },
-  { path: '/meus-projetos', element: <MeusProjetosPage /> },
+  {
+    element: <AppLayout />,
+    children: [
+      { path: '/home', element: <HomePage /> },
+      { path: '/minhas-demandas', element: <MinhasDemandasPage /> },
+      { path: '/meus-projetos', element: <MeusProjetosPage /> },
+      { path: '/pendencias', element: <PendenciasPage /> },
+    ],
+  },
   {
     path: '/',
     element: <AuthLayout />,

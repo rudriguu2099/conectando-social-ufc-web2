@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
-import { getSignupErrorMessage, signup } from '@/features/auth/auth.service'
+import { getSignupErrorMessage, signup } from '@/service/auth/auth.service'
 import { CURSOS, type FormAlunoData } from './types'
 
 const formAlunoSchema = z.object({

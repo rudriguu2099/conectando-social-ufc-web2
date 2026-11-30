@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
+import { getNavigationLinks } from '@/app/config/navigation'
 import UserAvatar from '@/components/layout/UserAvatar'
+import { useUserAvatar } from '@/components/layout/useUserAvatar'
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -9,6 +11,9 @@ import {
 
 export default function AppHeader() {
   const { pathname } = useLocation()
+  const { name, initials, loadError, role } = useUserAvatar()
+  const navigationLinks = getNavigationLinks(role)
+
   function linkClass(path: string) {
     return pathname === path
       ? 'rounded-none px-0 py-0 font-medium text-white underline underline-offset-4 hover:bg-transparent hover:text-white focus:bg-transparent'
@@ -25,29 +30,22 @@ export default function AppHeader() {
         <nav aria-label="Navegação principal" className="font-sans text-sm">
           <NavigationMenu>
             <NavigationMenuList className="gap-6">
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  render={<Link to="/home" />}
-                  aria-current={pathname === '/home' ? 'page' : undefined}
-                  className={linkClass('/home')}
-                >
-                  Vitrine
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  render={<Link to="/meus-projetos" />}
-                  aria-current={pathname === '/meus-projetos' ? 'page' : undefined}
-                  className={linkClass('/meus-projetos')}
-                >
-                  Meus projetos
-                </NavigationMenuLink>
-              </NavigationMenuItem>
+              {navigationLinks.map(({ path, label }) => (
+                <NavigationMenuItem key={path}>
+                  <NavigationMenuLink
+                    render={<Link to={path} />}
+                    aria-current={pathname === path ? 'page' : undefined}
+                    className={linkClass(path)}
+                  >
+                    {label}
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              ))}
             </NavigationMenuList>
           </NavigationMenu>
         </nav>
 
-        <UserAvatar />
+        <UserAvatar name={name} initials={initials} loadError={loadError} />
       </div>
     </header>
   )
