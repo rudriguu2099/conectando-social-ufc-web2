@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Prisma, ProjectStatus } from '@prisma/client'
@@ -397,15 +398,28 @@ export async function addAttachment(id: string, input: AttachmentInput, user: Lo
   const project = await findVisible(id, user)
   policy.assertCan('edit', project, user)
   const { content, ...data } = input
+  // the file goes first and out of the transaction (5 s timeout, project row locked);
+  // if the row fails, the file goes away, so there is never a row without a file
+  const attachmentId = randomUUID()
   await mkdir(uploadDir(), { recursive: true })
-  await prisma.$transaction(async (db) => {
-    await touchInProgress(db, id)
-    const attachment = await db.attachment.create({
-      data: { ...data, size: content.length, projectId: id, uploadedById: user.id },
+  await writeFile(filePath(attachmentId), content)
+  try {
+    await prisma.$transaction(async (db) => {
+      await touchInProgress(db, id)
+      await db.attachment.create({
+        data: {
+          ...data,
+          id: attachmentId,
+          size: content.length,
+          projectId: id,
+          uploadedById: user.id,
+        },
+      })
     })
-    // last, so a failed write rolls the row back
-    await writeFile(filePath(attachment.id), content)
-  })
+  } catch (err) {
+    await rm(filePath(attachmentId), { force: true })
+    throw err
+  }
   return getById(id, user)
 }
 
