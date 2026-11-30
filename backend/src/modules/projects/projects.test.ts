@@ -438,7 +438,11 @@ test('attachments: team uploads, students, professors and the owner download, vi
   assert.equal((await upload(id, 'ana', 'virus.exe')).status, 400)
   assert.equal((await upload(id, 'ana', 'semextensao')).status, 400)
   assert.equal((await upload(id, 'ana', 'req.pdf', '')).status, 400)
-  assert.equal((await upload(id, 'ana', 'big.zip', 'x'.repeat(20 * 1024 * 1024 + 1))).status, 413)
+  const big = await upload(id, 'ana', 'big.zip', 'x'.repeat(20 * 1024 * 1024 + 1))
+  assert.deepEqual([big.status, big.body.error], [413, 'A requisição passa do limite de 20 MB.'])
+  // JSON has its own limit, in any route
+  const json = await patch(`/projects/${id}`, 'ana', { figmaUrl: 'x'.repeat(200 * 1024) })
+  assert.deepEqual([json.status, json.body.error], [413, 'A requisição passa do limite de 100 KB.'])
 
   const r = await upload(id, 'ana', 'Requisitos.PDF', 'pdf da ana')
   assert.equal(r.status, 201)
