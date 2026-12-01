@@ -37,7 +37,7 @@ docker compose exec backend npm run seed:demo                           # parcei
 docker compose exec backend npm test
 ```
 
-Contas do `seed:demo`: `maria@vidanova.org` (parceiro), `ana.ribeiro@alu.ufc.br` (aluno) e `carla@ufc.br` (professor). A senha só é definida quando a conta é criada; contas que já existem não mudam.
+Contas do `seed:demo`: `maria@vidanova.org` (parceiro), `ana.ribeiro@alu.ufc.br` (aluno) e `carla@ufc.br` (professor). A senha só é definida quando a conta é criada; contas que já existem não mudam. Com `DEMO_PASSWORD` definida, ela substitui a `senha1234`.
 
 ## Hospedagem
 
@@ -76,7 +76,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 docker compose -f docker-compose.prod.yml exec app npm run seed -- "Nome do professor" email@ufc.br senha
 ```
 
-Em produção o `seed` exige nome, e-mail e senha, e o `seed:demo` não roda.
+Em produção o `seed` exige nome, e-mail e senha. O `seed:demo` (contas e projetos de exemplo) só roda com `DEMO_PASSWORD`, porque a `senha1234` está neste README, que é público: defina a variável no serviço e rode `npm run seed:demo` dentro dele (no Railway, `railway ssh -s app -- npm run seed:demo`).
 
 ## Lint e formatação (Biome)
 

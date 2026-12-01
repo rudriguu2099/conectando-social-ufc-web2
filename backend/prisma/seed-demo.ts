@@ -1,11 +1,18 @@
-// Example accounts and projects for development. Can run again: what already exists is kept as it is.
+// Example accounts and projects. Can run again: what already exists is kept as it is.
+// In development every account uses senha1234. On the hosted site that password is public (README), so
+// DEMO_PASSWORD is required there.
 import type { Prisma } from '@prisma/client'
 import { prisma } from '../src/lib/prisma.ts'
 import { hashPassword } from '../src/modules/auth/password.ts'
 
-if (process.env.NODE_ENV === 'production') throw new Error('seed:demo é só para desenvolvimento.')
+const DEV_PASSWORD = 'senha1234'
+const password = process.env.DEMO_PASSWORD || DEV_PASSWORD
+if (process.env.NODE_ENV === 'production' && (password === DEV_PASSWORD || password.length < 8))
+  throw new Error(
+    'Em produção o seed:demo exige DEMO_PASSWORD com 8+ caracteres, diferente da senha de dev.',
+  )
 
-const passwordHash = await hashPassword('senha1234')
+const passwordHash = await hashPassword(password)
 
 const user = (data: Omit<Prisma.UserCreateInput, 'passwordHash'>) =>
   prisma.user.upsert({
