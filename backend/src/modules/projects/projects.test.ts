@@ -480,7 +480,7 @@ test('attachments: team uploads, students, professors and the owner download, vi
   assert.deepEqual(await readdir(process.env.UPLOAD_DIR as string), [], 'files removed')
 })
 
-test('delete demand: only the owner, only while it never had a team', async () => {
+test('delete demand: only the owner, only while it never had a team, and the row stays deactivated', async () => {
   const inReview = await newDemand()
   assert.equal((await del(`/projects/${inReview}`)).status, 401)
   for (const as of ['ana', 'carla'])
@@ -490,23 +490,35 @@ test('delete demand: only the owner, only while it never had a team', async () =
   assert.equal((await del(`/projects/${inReview}`, 'partner')).status, 204)
   assert.equal((await get(`/projects/${inReview}`, 'partner')).status, 404)
   assert.equal((await del(`/projects/${inReview}`, 'partner')).status, 404, 'only once')
+  const row = await prisma.project.findUniqueOrThrow({ where: { id: inReview } })
+  assert.ok(row.deactivatedAt, 'kept in the database, deactivated')
+  assert.equal(row.status, 'IN_REVIEW', 'status kept for history')
+  const pending = (await get('/projects/pending', 'carla')).body.demands
+  assert.ok(!pending.some((p: { id: string }) => p.id === inReview), 'off the pending list')
 
   const rejected = await newDemand()
   await post(`/projects/${rejected}/reject`, 'carla')
   assert.equal((await del(`/projects/${rejected}`, 'partner')).status, 204)
 
-  // available: cancel first
+  // available: leaves the showcase and its page
   const available = await newAvailable()
-  assert.equal((await get(`/projects/${available}`, 'partner')).body.permissions.remove, false)
-  assert.equal((await del(`/projects/${available}`, 'partner')).status, 409)
-  await post(`/projects/${available}/cancel`, 'partner')
+  assert.equal((await get(`/projects/${available}`, 'partner')).body.permissions.remove, true)
   assert.equal((await del(`/projects/${available}`, 'partner')).status, 204)
+  const showcase = (await get('/projects')).body
+  assert.ok(!showcase.some((p: { id: string }) => p.id === available), 'off the showcase')
+  assert.equal((await get(`/projects/${available}`, 'ana')).status, 404)
 
-  // the partner's list says it too
-  const canRemove = async (id: string) =>
-    (await get('/projects/mine', 'partner')).body.find((p: { id: string }) => p.id === id).canRemove
+  const canceledEarly = await newAvailable()
+  await post(`/projects/${canceledEarly}/cancel`, 'partner')
+  assert.equal((await del(`/projects/${canceledEarly}`, 'partner')).status, 204)
+
+  // the partner's list says it too, and drops it once deactivated
+  const mine = async () =>
+    (await get('/projects/mine', 'partner')).body as { id: string; canRemove: boolean }[]
+  const canRemove = async (id: string) => (await mine()).find((p) => p.id === id)?.canRemove
   const fresh = await newDemand()
   assert.equal(await canRemove(fresh), true)
+  assert.ok(!(await mine()).some((p) => p.id === inReview), 'off my demands')
 
   // a project that had a team keeps its history
   const awaiting = await newAwaiting()

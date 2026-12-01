@@ -343,7 +343,7 @@ export const projectsDocs = {
         tags: ['Projects'],
         summary: 'Apaga a demanda (parceiro dono)',
         description:
-          'Só enquanto ela nunca teve equipe: Em análise, Rejeitada ou Cancelada antes da candidatura. Depois disso, use cancelar, que guarda o histórico.',
+          'Desativa a demanda: a linha fica no banco com deactivatedAt, mas some de todas as listas e a página responde 404. Só enquanto ela nunca teve equipe: Em análise, Rejeitada, Disponível ou Cancelada antes da candidatura. Depois disso, use cancelar.',
         security,
         parameters: [idParam],
         responses: {
@@ -351,7 +351,9 @@ export const projectsDocs = {
           401: unauthorized,
           403: error('Só o parceiro dono'),
           404: notFound,
-          409: error('Disponível, com equipe ou já em andamento'),
+          409: error(
+            'Com equipe: aguardando aprovação, em andamento, concluída ou cancelada depois da candidatura',
+          ),
         },
       },
     },

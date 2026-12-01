@@ -49,7 +49,7 @@ function toCard({ partner, ...p }: Prisma.ProjectGetPayload<{ select: typeof car
 
 export async function list(tab: Tab) {
   const projects = await prisma.project.findMany({
-    where: { status: { in: [...TABS[tab]] } },
+    where: { status: { in: [...TABS[tab]] }, deactivatedAt: null },
     select: cardSelect,
     orderBy: { updatedAt: 'desc' },
   })
@@ -64,7 +64,7 @@ export function listMine(user: LoggedUser) {
 
 async function listDemands(user: LoggedUser) {
   const projects = await prisma.project.findMany({
-    where: { partnerId: user.id },
+    where: { partnerId: user.id, deactivatedAt: null },
     select: {
       ...cardSelect,
       statusReason: true,
@@ -88,8 +88,8 @@ async function listDemands(user: LoggedUser) {
 async function listParticipations(user: LoggedUser) {
   const where: Prisma.ProjectWhereInput =
     user.role === 'STUDENT'
-      ? { members: { some: { userId: user.id } } }
-      : { professorId: user.id, status: { not: 'AWAITING_APPROVAL' } }
+      ? { members: { some: { userId: user.id } }, deactivatedAt: null }
+      : { professorId: user.id, status: { not: 'AWAITING_APPROVAL' }, deactivatedAt: null }
   const projects = await prisma.project.findMany({
     where,
     select: {
@@ -115,12 +115,12 @@ async function listParticipations(user: LoggedUser) {
 export async function listPending(user: LoggedUser) {
   const [demands, applications] = await Promise.all([
     prisma.project.findMany({
-      where: { status: 'IN_REVIEW' },
+      where: { status: 'IN_REVIEW', deactivatedAt: null },
       select: cardSelect,
       orderBy: { createdAt: 'asc' },
     }),
     prisma.project.findMany({
-      where: { status: 'AWAITING_APPROVAL', professorId: user.id },
+      where: { status: 'AWAITING_APPROVAL', professorId: user.id, deactivatedAt: null },
       select: {
         ...cardSelect,
         discipline: true,
@@ -170,10 +170,13 @@ const detailInclude = {
   },
 } satisfies Prisma.ProjectInclude
 
-// hidden projects answer 404, so nobody finds out they exist
+// hidden and deactivated projects answer 404, so nobody finds out they exist
 async function findVisible(id: string, viewer: Viewer) {
   const project = UUID_RE.test(id)
-    ? await prisma.project.findUnique({ where: { id }, include: detailInclude })
+    ? await prisma.project.findUnique({
+        where: { id, deactivatedAt: null },
+        include: detailInclude,
+      })
     : null
   if (!project || !policy.canView(project, viewer))
     throw new HttpError(404, 'Projeto não encontrado.')
@@ -246,7 +249,10 @@ async function transition(
   data: Prisma.ProjectUncheckedUpdateManyInput & { status: ProjectStatus },
 ) {
   const { id, status, professorId } = project
-  const { count } = await db.project.updateMany({ where: { id, status, professorId }, data })
+  const { count } = await db.project.updateMany({
+    where: { id, status, professorId, deactivatedAt: null },
+    data,
+  })
   if (!count) throw policy.conflict(action)
 }
 
@@ -271,12 +277,20 @@ export const rejectDemand = (id: string, reason: string | null, user: LoggedUser
 export const cancelDemand = (id: string, reason: string | null, user: LoggedUser) =>
   changeStatus('cancel', id, user, { status: 'CANCELED', statusReason: reason, phase: null })
 
-// the write repeats the conditions, so a demand that just got a team is not deleted
+// Soft delete: the row stays with deactivatedAt, and every read skips it.
+// The write repeats the conditions, so a demand that just got a team is not deactivated.
 export async function deleteDemand(id: string, user: LoggedUser) {
   const project = await findVisible(id, user)
   policy.assertCan('remove', project, user)
-  const { count } = await prisma.project.deleteMany({
-    where: { id, partnerId: user.id, status: project.status, members: { none: {} } },
+  const { count } = await prisma.project.updateMany({
+    where: {
+      id,
+      partnerId: user.id,
+      status: project.status,
+      deactivatedAt: null,
+      members: { none: {} },
+    },
+    data: { deactivatedAt: new Date() },
   })
   if (!count) throw policy.conflict('remove')
 }
