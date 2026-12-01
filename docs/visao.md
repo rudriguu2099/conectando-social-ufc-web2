@@ -42,7 +42,7 @@ A prof. Leonara é a stakeholder principal: define as necessidades e valida requ
 | --- | --- | --- | --- |
 | Visitante | Qualquer pessoa | Consulta a vitrine e os projetos | Não precisa |
 | Aluno | Estudante da UFC em disciplina extensionista | Candidata a equipe e atualiza o projeto da equipe | Autocadastro |
-| Professor | Docente de disciplina extensionista | Revisa demandas, aprova equipes, registra o repositório e conclui projetos | Criada pela equipe técnica |
+| Professor | Docente de disciplina extensionista | Revisa demandas, aprova equipes e conclui projetos | Criada pela equipe técnica |
 | Parceiro | Pessoa que representa uma organização da comunidade | Envia demandas e acompanha o status de cada uma | Autocadastro, com aceite do termo |
 
 Parceiros da comunidade são ONGs, associações e coletivos, pequenos negócios e MEIs, escolas, outras instituições de ensino, órgãos públicos e setores da UFC. No MVP eles criam conta para enviar demandas e acompanhar cada uma; a conversa com a equipe acontece por e-mail ou WhatsApp.
@@ -61,7 +61,7 @@ Todos os pedidos do áudio da stakeholder entram no MVP; a última coluna aponta
 | N6 | Anexar arquivos, como o documento de requisitos | Stakeholder | Anexos por projeto (RF17) |
 | N7 | Ver a equipe e a função de cada pessoa | Stakeholder | Membros com função (RF11, RF13) |
 | N8 | Exigir link do Git e do Figma para finalizar | Stakeholder | Conclusão bloqueada sem os dois links (RF18) |
-| N9 | Não perder o projeto quando o aluno sai da UFC | Stakeholder | Repositório no perfil do professor, com link registrado pelo professor (RF15) |
+| N9 | Não perder o projeto quando o aluno sai da UFC | Stakeholder | Repositório de preferência no perfil do professor, com o link registrado na plataforma (RF15) |
 | N10 | Equipes encontrarem parceiros reais | Equipe | Vitrine pública de demandas (RF08, RF09) |
 | N11 | Comunidade relatar problemas e acompanhar o andamento | Equipe | Conta de parceiro, formulário guiado e Minhas demandas (RF01, RF04, RF07) |
 | N12 | Usar pelo celular | Equipe | Interface mobile first (RNF01, RNF02) |
@@ -107,7 +107,7 @@ O MVP cobre o ciclo inteiro de um projeto em 10 telas, com quatro perfis: visita
 | Vitrine | Lista com abas Disponíveis, Em andamento e Concluídos | Todos |
 | Página do projeto | Problema, parceiro, professor, equipe e funções, status, fase, links e anexos | Todos; contato e anexos só para alunos, professores e o parceiro do projeto |
 | Candidatura de equipe | Membros, funções, professor responsável, disciplina e semestre | Aluno |
-| Acompanhamento | Fase, link do Figma e anexos; o professor registra o repositório | Equipe e professor |
+| Acompanhamento | Fase, links do repositório e do Figma e anexos | Equipe e professor |
 | Conclusão | Liberada só com os links do repositório e do Figma | Professor |
 | Pendências | Demandas e candidaturas à espera do professor, numa tela | Professor |
 

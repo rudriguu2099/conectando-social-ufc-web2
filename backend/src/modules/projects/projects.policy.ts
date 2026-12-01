@@ -58,14 +58,9 @@ const ACTIONS = {
     },
     conflict: 'Este projeto não pode mais ser cancelado.',
   },
-  // RN07: phase, Figma, attachments and team
+  // RN07: phase, repository and Figma links, attachments and team
   edit: {
     allowed: (p: ProjectWithTeam, v: Viewer) => isMember(p, v) || isResponsible(p, v),
-    status: inProgress,
-    conflict: 'Só um projeto em andamento pode ser alterado.',
-  },
-  editRepo: {
-    allowed: isResponsible,
     status: inProgress,
     conflict: 'Só um projeto em andamento pode ser alterado.',
   },
@@ -103,7 +98,6 @@ export function permissionsFor(p: ProjectWithTeam, v: Viewer) {
     reviewApplication: can('reviewApplication'),
     cancel: can('cancel'),
     edit: can('edit'),
-    editRepo: can('editRepo'),
     complete: can('complete'),
     remove: can('remove'),
   }

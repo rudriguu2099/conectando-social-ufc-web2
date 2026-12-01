@@ -7,7 +7,6 @@ import { getInitials, getProjectNoun } from '../utils'
 
 type ProjectDetailsSidebarProps = {
   project: Project
-  isLoggedIn: boolean
   isBusy: boolean
   onPhaseChange: (phase: ProjectPhase) => void
   onEditLink: (kind: LinkKind) => void
@@ -18,7 +17,6 @@ type ProjectDetailsSidebarProps = {
 
 export default function ProjectDetailsSidebar({
   project,
-  isLoggedIn,
   isBusy,
   onPhaseChange,
   onEditLink,
@@ -51,7 +49,11 @@ export default function ProjectDetailsSidebar({
           </select>
         ) : (
           <p className="mt-2 rounded-md border border-slate-300 px-3 py-2 text-sm">
-            {project.phase ? phaseLabels[project.phase] : 'Sem fase definida'}
+            {project.status === 'COMPLETED'
+              ? 'Concluído'
+              : project.phase
+                ? phaseLabels[project.phase]
+                : 'Sem fase definida'}
           </p>
         )}
       </section>
@@ -123,7 +125,7 @@ export default function ProjectDetailsSidebar({
                 <p className="font-sans text-xs text-slate-500">Ainda não registrado</p>
               )}
             </div>
-            {project.permissions.editRepo && (
+            {project.permissions.edit && (
               <Button
                 type="button"
                 variant="ghost"
@@ -169,11 +171,6 @@ export default function ProjectDetailsSidebar({
             )}
           </div>
         </div>
-        {isLoggedIn && isInProgress && !project.permissions.editRepo && (
-          <p className="mt-4 font-sans text-xs text-slate-500">
-            Só o professor responsável registra ou troca o link do repositório.
-          </p>
-        )}
       </section>
 
       {project.permissions.complete && (

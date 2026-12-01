@@ -182,8 +182,10 @@ export const projectsDocs = {
             apply: boolean,
             reviewApplication: boolean,
             cancel: boolean,
-            edit: { ...boolean, description: 'Fase, Figma, anexos e equipe' },
-            editRepo: boolean,
+            edit: {
+              ...boolean,
+              description: 'Fase, links do repositório e do Figma, anexos e equipe',
+            },
             complete: {
               ...boolean,
               description: 'Também exige repoUrl e figmaUrl preenchidos',
@@ -315,8 +317,7 @@ export const projectsDocs = {
       patch: {
         tags: ['Projects'],
         summary: 'Muda fase e links (equipe e professor responsável)',
-        description:
-          'Só muda o que for enviado. `repoUrl` é só do professor responsável. Links podem ser trocados, não apagados.',
+        description: 'Só muda o que for enviado. Links podem ser trocados, não apagados.',
         security,
         parameters: [idParam],
         requestBody: {

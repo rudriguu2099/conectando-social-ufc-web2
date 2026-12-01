@@ -253,7 +253,6 @@ test('application: validation', async () => {
     reviewApplication: false,
     cancel: false,
     edit: false,
-    editRepo: false,
     complete: false,
     remove: false,
   })
@@ -364,7 +363,7 @@ async function newInProgress() {
 const figmaUrl = 'https://www.figma.com/design/abc/estoque'
 const repoUrl = 'https://github.com/carla/estoque'
 
-test('progress: team and responsible professor change phase and Figma; only the professor the repo', async () => {
+test('progress: team and responsible professor change phase and both links', async () => {
   const id = await newInProgress()
   for (const as of ['outsider', 'daniel', 'partner'])
     assert.equal((await patch(`/projects/${id}`, as, { phase: 'DESIGN' })).status, 403, as)
@@ -387,15 +386,18 @@ test('progress: team and responsible professor change phase and Figma; only the 
   const r = await patch(`/projects/${id}`, 'bruno', { phase: 'DESIGN', figmaUrl })
   assert.deepEqual([r.body.phase, r.body.figmaUrl], ['DESIGN', figmaUrl])
   assert.ok(r.body.updatedAt > before.updatedAt, 'RN11')
-  assert.equal((await patch(`/projects/${id}`, 'ana', { repoUrl })).status, 403)
-  assert.equal((await patch(`/projects/${id}`, 'carla', { repoUrl })).body.repoUrl, repoUrl)
+  assert.equal((await patch(`/projects/${id}`, 'ana', { repoUrl })).body.repoUrl, repoUrl)
+  const otherRepo = 'https://github.com/carla/estoque-v2'
+  assert.equal(
+    (await patch(`/projects/${id}`, 'carla', { repoUrl: otherRepo })).body.repoUrl,
+    otherRepo,
+  )
+  for (const as of ['outsider', 'daniel', 'partner'])
+    assert.equal((await patch(`/projects/${id}`, as, { repoUrl })).status, 403, as)
 
   const perms = (as?: string) => get(`/projects/${id}`, as).then((x) => x.body.permissions)
-  assert.deepEqual(
-    [(await perms('ana')).edit, (await perms('ana')).editRepo, (await perms('ana')).complete],
-    [true, false, false],
-  )
-  assert.deepEqual([(await perms('carla')).editRepo, (await perms('carla')).complete], [true, true])
+  assert.deepEqual([(await perms('ana')).edit, (await perms('ana')).complete], [true, false])
+  assert.deepEqual([(await perms('carla')).edit, (await perms('carla')).complete], [true, true])
   assert.equal((await perms()).edit, false)
 })
 
