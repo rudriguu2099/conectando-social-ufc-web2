@@ -26,7 +26,7 @@ export const canSeeAttachments = canSeeContact
 export const canSeeApplication = (p: ProjectWithTeam, v: Viewer) =>
   p.status === 'AWAITING_APPROVAL' && (v?.id === p.professorId || isMember(p, v))
 
-const REMOVABLE = ['IN_REVIEW', 'REJECTED', 'CANCELED']
+const REMOVABLE = ['IN_REVIEW', 'REJECTED', 'AVAILABLE', 'CANCELED']
 // for the partner's list, which has the team size instead of the team
 export const isRemovable = (p: Pick<Project, 'status'>, teamSize: number) =>
   !teamSize && REMOVABLE.includes(p.status)
@@ -74,12 +74,11 @@ const ACTIONS = {
     status: inProgress,
     conflict: 'Este projeto não está mais em andamento.',
   },
-  // the partner deletes a demand that never had a team; after that, cancel keeps the history
+  // the partner deletes (deactivates) a demand that never had a team; after that, cancel keeps it visible
   remove: {
     allowed: isOwner,
     status: (p: ProjectWithTeam) => (p.members.length ? [] : REMOVABLE),
-    conflict:
-      'Só dá para apagar uma demanda em análise, rejeitada ou cancelada antes de ter equipe.',
+    conflict: 'Só dá para apagar uma demanda que ainda não teve equipe.',
   },
 }
 export type Action = keyof typeof ACTIONS

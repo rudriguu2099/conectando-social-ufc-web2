@@ -56,7 +56,7 @@ export type MyDemand = ProjectCard & {
   statusReason: string | null
   professor: ProjectPerson | null
   teamSize: number
-  /** Só demandas que nunca tiveram equipe: em análise, rejeitadas ou canceladas antes da candidatura. */
+  /** Só demandas que nunca tiveram equipe: em análise, rejeitadas, disponíveis ou canceladas antes da candidatura. */
   canRemove: boolean
 }
 

@@ -49,7 +49,7 @@ export async function createDemand(payload: DemandPayload) {
   return data
 }
 
-/** Apaga uma demanda que nunca teve equipe (em análise, rejeitada ou cancelada). */
+/** Apaga (desativa no banco) uma demanda que nunca teve equipe. */
 export async function deleteDemand(id: string) {
   await httpClient.delete(`${PROJECTS_BASE_URL}/${id}`)
 }
