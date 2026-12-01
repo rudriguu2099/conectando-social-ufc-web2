@@ -6,20 +6,22 @@ export type AppNavigationLink = {
 }
 
 export const studentNavigationLinks = [
-  { path: '/home', label: 'Vitrine' },
+  { path: '/', label: 'Vitrine' },
   { path: '/meus-projetos', label: 'Meus projetos' },
 ] satisfies AppNavigationLink[]
 
 export const partnerNavigationLinks = [
-  { path: '/home', label: 'Vitrine' },
+  { path: '/', label: 'Vitrine' },
   { path: '/minhas-demandas', label: 'Minhas demandas' },
 ] satisfies AppNavigationLink[]
 
 export const professorNavigationLinks = [
-  { path: '/home', label: 'Vitrine' },
+  { path: '/', label: 'Vitrine' },
   { path: '/meus-projetos', label: 'Meus projetos' },
   { path: '/pendencias', label: 'Pendências' },
 ] satisfies AppNavigationLink[]
+
+const publicNavigationLinks = [{ path: '/', label: 'Vitrine' }] satisfies AppNavigationLink[]
 
 const navigationLinksByRole: Record<UserRole, AppNavigationLink[]> = {
   STUDENT: studentNavigationLinks,
@@ -28,5 +30,5 @@ const navigationLinksByRole: Record<UserRole, AppNavigationLink[]> = {
 }
 
 export function getNavigationLinks(role: UserRole | null) {
-  return role ? navigationLinksByRole[role] : studentNavigationLinks
+  return role ? navigationLinksByRole[role] : publicNavigationLinks
 }

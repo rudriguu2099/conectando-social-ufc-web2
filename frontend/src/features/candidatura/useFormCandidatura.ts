@@ -54,7 +54,7 @@ export function useFormCandidatura(projectId: string) {
         const currentUser = await getCurrentUser()
         if (!active) return
         if (currentUser.role !== 'STUDENT') {
-          navigate('/home', { replace: true })
+          navigate('/', { replace: true })
           return
         }
         const [details, options] = await Promise.all([getProject(projectId), listProfessors()])
@@ -69,7 +69,7 @@ export function useFormCandidatura(projectId: string) {
       } catch (error) {
         if (!active) return
         if (axios.isAxiosError(error) && error.response?.status === 401) {
-          navigate('/', { replace: true })
+          navigate('/login', { replace: true })
           return
         }
         setLoadError(

@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import { localStorageKeys } from '@/app/config/localStorageKeys'
 import { Button } from '@/components/ui/button'
 import type { ProjectPhase } from '@/service/projetos/types'
 import { formatRelativeTime, getProjectStatusLabel } from '@/utils/projectFormatters'
@@ -11,13 +12,14 @@ import { desktopPageClass, phaseLabels } from './constants'
 import { useProjectDetails } from './useProjectDetails'
 
 function BackToProjects() {
+  const isLoggedIn = Boolean(localStorage.getItem(localStorageKeys.ACCESS_TOKEN))
   return (
     <Link
-      to="/meus-projetos"
+      to={isLoggedIn ? '/meus-projetos' : '/'}
       className="inline-flex items-center gap-2 font-sans text-sm text-slate-700 underline underline-offset-2 hover:text-sky-800"
     >
       <ArrowLeft aria-hidden="true" size={16} />
-      Meus projetos
+      {isLoggedIn ? 'Meus projetos' : 'Vitrine'}
     </Link>
   )
 }
@@ -75,6 +77,7 @@ export default function ProjectDetailsPage() {
         />
         <ProjectDetailsSidebar
           project={project}
+          isLoggedIn={Boolean(localStorage.getItem(localStorageKeys.ACCESS_TOKEN))}
           isBusy={details.isBusy}
           onPhaseChange={(phase: ProjectPhase) => void details.changePhase(phase)}
           onEditLink={details.openLinkEditor}

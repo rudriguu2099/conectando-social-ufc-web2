@@ -20,9 +20,9 @@ export default function UserAvatar({ name, initials, loadError }: UserAvatarProp
     setIsSigningOut(true)
     try {
       await logout()
-      navigate('/', { replace: true })
+      navigate('/login', { replace: true })
     } catch {
-      navigate('/', { replace: true, state: { logoutError: true } })
+      navigate('/login', { replace: true, state: { logoutError: true } })
     } finally {
       setIsSigningOut(false)
     }

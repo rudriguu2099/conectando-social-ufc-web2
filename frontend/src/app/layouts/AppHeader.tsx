@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { localStorageKeys } from '@/app/config/localStorageKeys'
 import { getNavigationLinks } from '@/app/config/navigation'
 import UserAvatar from '@/components/layout/UserAvatar'
 import { useUserAvatar } from '@/components/layout/useUserAvatar'
@@ -13,6 +14,7 @@ export default function AppHeader() {
   const { pathname } = useLocation()
   const { name, initials, loadError, role } = useUserAvatar()
   const navigationLinks = getNavigationLinks(role)
+  const isLoggedIn = Boolean(localStorage.getItem(localStorageKeys.ACCESS_TOKEN))
 
   function linkClass(path: string) {
     return pathname === path
@@ -23,7 +25,7 @@ export default function AppHeader() {
   return (
     <header className="bg-slate-950 text-white">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-8 px-5 sm:px-8">
-        <Link to="/home" className="shrink-0 text-lg font-bold tracking-tight">
+        <Link to="/" className="shrink-0 text-lg font-bold tracking-tight">
           Conectando Social
         </Link>
 
@@ -45,7 +47,21 @@ export default function AppHeader() {
           </NavigationMenu>
         </nav>
 
-        <UserAvatar name={name} initials={initials} loadError={loadError} />
+        {isLoggedIn ? (
+          <UserAvatar name={name} initials={initials} loadError={loadError} />
+        ) : (
+          <div className="ml-auto flex items-center gap-5 font-sans text-sm">
+            <Link to="/login" className="text-slate-300 hover:text-white">
+              Entrar
+            </Link>
+            <Link
+              to="/criar-conta"
+              className="rounded-md bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-200"
+            >
+              Criar conta
+            </Link>
+          </div>
+        )}
       </div>
     </header>
   )

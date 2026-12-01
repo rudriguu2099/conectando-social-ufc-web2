@@ -17,7 +17,7 @@ export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
-      { path: '/home', element: <HomePage /> },
+      { path: '/', element: <HomePage /> },
       { path: '/projetos/:id/candidatura', element: <CandidaturaPage /> },
       { path: '/projetos/:id', element: <ProjectDetailsPage /> },
       { path: '/minhas-demandas', element: <MinhasDemandasPage /> },
@@ -26,13 +26,12 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    path: '/',
     element: <AuthLayout />,
     children: [
-      { index: true, element: <EntrarPage /> },
-      { path: 'criar-conta', element: <CriarConta /> },
-      { path: 'esqueci-senha', element: <EsqueciSenhaPage /> },
-      { path: 'redefinir-senha', element: <RedefinirSenhaPage /> },
+      { path: '/login', element: <EntrarPage /> },
+      { path: '/criar-conta', element: <CriarConta /> },
+      { path: '/esqueci-senha', element: <EsqueciSenhaPage /> },
+      { path: '/redefinir-senha', element: <RedefinirSenhaPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

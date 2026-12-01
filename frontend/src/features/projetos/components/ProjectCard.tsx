@@ -19,7 +19,14 @@ export default function ProjectCard({ project, canApply = false }: ProjectCardPr
       <p className={`font-sans text-[10px] font-bold tracking-wide ${statusColor}`}>
         {getProjectStatusLabel(project)}
       </p>
-      <h2 className="mt-2 text-base font-bold leading-snug text-slate-950">{project.title}</h2>
+      <h2 className="mt-2 text-base font-bold leading-snug text-slate-950">
+        <Link
+          to={`/projetos/${project.id}`}
+          className="text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-sky-800"
+        >
+          {project.title}
+        </Link>
+      </h2>
       <p className="mt-2 text-sm text-slate-700">
         {project.organization} · {project.partnerType}
       </p>

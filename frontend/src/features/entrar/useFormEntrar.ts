@@ -42,7 +42,7 @@ export function useFormEntrar() {
 
     try {
       await login(result.data)
-      navigate('/home')
+      navigate('/')
     } catch (error) {
       setSubmitError(getLoginErrorMessage(error))
     } finally {

@@ -50,7 +50,7 @@ export function useFormAluno() {
 
     try {
       await signup(result.data)
-      navigate('/home')
+      navigate('/')
     } catch (error) {
       setSubmitError(getSignupErrorMessage(error))
     } finally {
