@@ -242,7 +242,7 @@ export default function FormCandidatura({ projectId }: { projectId: string }) {
         </p>
       )}
       <div className="flex justify-end gap-3">
-        <Button variant="ghost" disabled={disabled} render={<Link to="/home" />}>
+        <Button variant="ghost" disabled={disabled} render={<Link to="/" />}>
           Cancelar
         </Button>
         <Button

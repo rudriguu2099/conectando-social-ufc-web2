@@ -10,7 +10,7 @@ export default function MeusProjetosPage() {
   return (
     <main className="mx-auto max-w-5xl px-5 py-7 sm:px-8 sm:py-9">
       <Link
-        to="/home"
+        to="/"
         className="mb-5 inline-flex items-center gap-1 text-sm text-slate-700 underline underline-offset-2 hover:text-sky-800"
       >
         <ArrowLeft aria-hidden="true" size={16} />
@@ -60,7 +60,7 @@ export default function MeusProjetosPage() {
             </p>
 
             <Link
-              to="/home"
+              to="/"
               className="mt-6 inline-block bg-sky-800 px-6 py-3 font-sans text-sm font-medium text-white hover:bg-sky-900"
             >
               Explorar vitrine
