@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { TEAM_ROLES } from '@/features/candidatura/useFormCandidatura'
 import type { Project } from '@/service/projetos/types'
 import { type LinkKind, selectClass, type TeamDraft } from '../constants'
+import { getProjectNoun } from '../utils'
 
 type ProjectDetailsDialogsProps = {
   project: Project
@@ -242,7 +243,9 @@ export default function ProjectDetailsDialogs({
 
       <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <DialogContent>
-          <DialogTitle className="text-xl font-bold">Cancelar projeto?</DialogTitle>
+          <DialogTitle className="text-xl font-bold">
+            Cancelar {getProjectNoun(project)}?
+          </DialogTitle>
           <DialogDescription className="mt-2 text-sm text-slate-600">
             {project.title}. Essa ação não poderá ser desfeita.
           </DialogDescription>
@@ -271,7 +274,7 @@ export default function ProjectDetailsDialogs({
                 className="bg-red-700 text-white hover:bg-red-800"
                 disabled={busyAction === 'cancel'}
               >
-                Cancelar projeto
+                Cancelar {getProjectNoun(project)}
               </Button>
             </div>
           </form>

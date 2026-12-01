@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { Project } from '@/service/projetos/types'
 
 export function getErrorMessage(error: unknown, fallback: string) {
   return axios.isAxiosError<{ error?: string }>(error)
@@ -27,4 +28,9 @@ export function getInitials(name: string) {
   return `${words[0]?.[0] ?? ''}${words.length > 1 ? words[words.length - 1][0] : ''}`.toLocaleUpperCase(
     'pt-BR',
   )
+}
+
+/** Antes de ter equipe o registro ainda é uma demanda; depois, um projeto. */
+export function getProjectNoun(project: Pick<Project, 'status'>) {
+  return project.status === 'IN_REVIEW' || project.status === 'AVAILABLE' ? 'demanda' : 'projeto'
 }

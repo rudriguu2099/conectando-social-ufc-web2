@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import type { Project, ProjectPhase } from '@/service/projetos/types'
 import { type LinkKind, phaseLabels, selectClass } from '../constants'
-import { getInitials } from '../utils'
+import { getInitials, getProjectNoun } from '../utils'
 
 type ProjectDetailsSidebarProps = {
   project: Project
@@ -203,7 +203,7 @@ export default function ProjectDetailsSidebar({
           disabled={isBusy}
           onClick={onCancel}
         >
-          Cancelar projeto
+          Cancelar {getProjectNoun(project)}
         </Button>
       )}
     </aside>

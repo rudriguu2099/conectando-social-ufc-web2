@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { localStorageKeys } from '@/app/config/localStorageKeys'
 import { Button } from '@/components/ui/button'
 import type { ProjectPhase } from '@/service/projetos/types'
@@ -8,18 +8,21 @@ import ProjectAttachmentDialog from './components/ProjectAttachmentDialog'
 import ProjectDetailsDialogs from './components/ProjectDetailsDialogs'
 import ProjectDetailsInfo from './components/ProjectDetailsInfo'
 import ProjectDetailsSidebar from './components/ProjectDetailsSidebar'
-import { desktopPageClass, phaseLabels } from './constants'
+import { desktopPageClass } from './constants'
 import { useProjectDetails } from './useProjectDetails'
 
+// volta para a lista de onde a pessoa veio (Minhas demandas, Meus projetos) ou para a vitrine
 function BackToProjects() {
-  const isLoggedIn = Boolean(localStorage.getItem(localStorageKeys.ACCESS_TOKEN))
+  const { state } = useLocation()
+  const backTo = typeof state?.backTo === 'string' ? state.backTo : '/'
+  const backLabel = typeof state?.backLabel === 'string' ? state.backLabel : 'Vitrine'
   return (
     <Link
-      to={isLoggedIn ? '/meus-projetos' : '/'}
+      to={backTo}
       className="inline-flex items-center gap-2 font-sans text-sm text-slate-700 underline underline-offset-2 hover:text-sky-800"
     >
       <ArrowLeft aria-hidden="true" size={16} />
-      {isLoggedIn ? 'Meus projetos' : 'Vitrine'}
+      {backLabel}
     </Link>
   )
 }
@@ -65,6 +68,14 @@ export default function ProjectDetailsPage() {
         {project.organization} · {project.partnerType} · atualizado{' '}
         {formatRelativeTime(project.updatedAt)}
       </p>
+      {project.permissions.apply && (
+        <Link
+          to={`/projetos/${project.id}/candidatura`}
+          className="mt-5 inline-block rounded-md bg-sky-800 px-4 py-2 font-sans text-sm font-medium text-white hover:bg-sky-900"
+        >
+          Candidatar equipe
+        </Link>
+      )}
 
       <div className="mt-7 grid grid-cols-[minmax(0,1.8fr)_minmax(340px,1fr)] items-start gap-6">
         <ProjectDetailsInfo
