@@ -53,9 +53,20 @@ Opcionais:
 
 - `TRUST_PROXY=1` quando há um proxy na frente (a plataforma, nginx ou Caddy), para o limite de login ver o IP do usuário. Nunca `true`.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`: e-mail de recuperação de senha. Sem `SMTP_HOST` o e-mail só aparece no log.
+- `BREVO_API_KEY` e `MAIL_FROM`: e-mail pela API do Brevo (HTTPS), para quando a hospedagem bloqueia SMTP. O `MAIL_FROM` precisa ser um remetente confirmado no Brevo. Com a chave definida, o SMTP é ignorado.
 - `PORT`: porta em que o app escuta (padrão 3000; as plataformas costumam definir sozinhas)
 
 Os anexos ficam em `/app/uploads`: monte um volume persistente nesse caminho, senão eles somem a cada deploy.
+
+No Railway (o `railway.json` já define o Dockerfile e o healthcheck):
+
+1. New Project → Deploy from GitHub repo → este repositório, na branch que vai para a apresentação
+2. No mesmo projeto: New → Database → PostgreSQL
+3. No serviço do app, em Variables: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `JWT_SECRET` e `TRUST_PROXY=1`
+4. E-mail: abaixo do plano Pro o Railway bloqueia SMTP, então use o Brevo (grátis, 300 e-mails por dia): crie a conta, confirme o remetente em Senders, gere uma chave em SMTP & API → API Keys e defina `BREVO_API_KEY` e `MAIL_FROM="Conectando Social <remetente@confirmado>"`
+5. Em Settings → Networking → Generate Domain, e depois `APP_URL=https://<domínio gerado>` nas Variables
+6. Botão direito no serviço → Attach Volume, montado em `/app/uploads`
+7. Criar os professores: `railway ssh` no serviço e `npm run seed -- "Nome do professor" email@ufc.br senha`
 
 Num servidor com Docker:
 
