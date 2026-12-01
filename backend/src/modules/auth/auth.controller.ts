@@ -13,7 +13,8 @@ const REFRESH_COOKIE = 'refreshToken'
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'strict',
-  secure: process.env.NODE_ENV === 'production',
+  // https only when the site is served over https; on plain http the browser would drop the cookie
+  secure: process.env.APP_URL?.startsWith('https://') ?? false,
   path: '/api/auth',
 } as const
 
