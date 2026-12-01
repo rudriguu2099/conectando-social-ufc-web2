@@ -62,7 +62,7 @@ export function useProjectDetails(projectId: string | undefined) {
     } catch (error) {
       if (controller.signal.aborted) return
       if (axios.isAxiosError(error) && error.response?.status === 401) {
-        navigate('/', { replace: true })
+        navigate('/login', { replace: true })
         return
       }
       const message = getErrorMessage(error, 'Não foi possível carregar o projeto.')

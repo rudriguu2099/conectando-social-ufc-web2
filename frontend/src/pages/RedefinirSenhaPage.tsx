@@ -27,7 +27,7 @@ export default function RedefinirSenhaPage() {
     setIsSubmitting(true)
     try {
       await resetPassword({ token, password })
-      navigate('/', {
+      navigate('/login', {
         replace: true,
         state: { passwordResetSuccess: true },
       })
@@ -41,7 +41,7 @@ export default function RedefinirSenhaPage() {
   return (
     <div className="space-y-6">
       <Link
-        to="/"
+        to="/login"
         className="inline-block text-base underline underline-offset-2 hover:text-sky-800"
       >
         ← Entrar

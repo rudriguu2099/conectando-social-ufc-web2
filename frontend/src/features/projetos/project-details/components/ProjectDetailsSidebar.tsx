@@ -7,6 +7,7 @@ import { getInitials } from '../utils'
 
 type ProjectDetailsSidebarProps = {
   project: Project
+  isLoggedIn: boolean
   isBusy: boolean
   onPhaseChange: (phase: ProjectPhase) => void
   onEditLink: (kind: LinkKind) => void
@@ -17,6 +18,7 @@ type ProjectDetailsSidebarProps = {
 
 export default function ProjectDetailsSidebar({
   project,
+  isLoggedIn,
   isBusy,
   onPhaseChange,
   onEditLink,
@@ -167,7 +169,7 @@ export default function ProjectDetailsSidebar({
             )}
           </div>
         </div>
-        {isInProgress && !project.permissions.editRepo && (
+        {isLoggedIn && isInProgress && !project.permissions.editRepo && (
           <p className="mt-4 font-sans text-xs text-slate-500">
             Só o professor responsável registra ou troca o link do repositório.
           </p>

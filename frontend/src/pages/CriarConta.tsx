@@ -42,7 +42,7 @@ export default function CriarConta() {
       <p className="text-center text-base text-neutral-600">
         Já tem uma conta?{' '}
         <Link
-          to="/"
+          to="/login"
           className="font-medium text-neutral-900 underline underline-offset-2 hover:text-sky-800"
         >
           Entrar
