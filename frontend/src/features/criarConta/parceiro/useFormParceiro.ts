@@ -61,7 +61,7 @@ export function useFormParceiro() {
         ...result.data,
         termsAccepted: true,
       })
-      navigate('/home')
+      navigate('/')
     } catch (error) {
       setSubmitError(getSignupErrorMessage(error))
     } finally {

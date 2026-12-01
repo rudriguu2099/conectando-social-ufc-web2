@@ -25,16 +25,6 @@ export async function signup(payload: SignupPayload) {
   return session
 }
 
-export async function refreshSession() {
-  const { data: session } = await httpClient.post<LoginSession>(
-    '/auth/refresh',
-    {},
-    { withCredentials: true },
-  )
-  localStorage.setItem(localStorageKeys.ACCESS_TOKEN, session.accessToken)
-  return session
-}
-
 export function getLoginErrorMessage(error: unknown) {
   if (axios.isAxiosError<{ error?: string }>(error)) {
     if (error.response?.data.error) {

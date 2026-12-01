@@ -58,7 +58,7 @@ export default function EsqueciSenhaPage() {
 
       <p className="text-center text-base">
         <Link
-          to="/"
+          to="/login"
           className="font-medium text-neutral-900 underline underline-offset-2 hover:text-sky-800"
         >
           Voltar para entrar

@@ -1,5 +1,5 @@
 import { Menu } from '@base-ui/react/menu'
-import { LogOut, UserRound } from 'lucide-react'
+import { LogOut, Settings, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -20,9 +20,9 @@ export default function UserAvatar({ name, initials, loadError }: UserAvatarProp
     setIsSigningOut(true)
     try {
       await logout()
-      navigate('/', { replace: true })
+      navigate('/login', { replace: true })
     } catch {
-      navigate('/', { replace: true, state: { logoutError: true } })
+      navigate('/login', { replace: true, state: { logoutError: true } })
     } finally {
       setIsSigningOut(false)
     }
@@ -54,6 +54,13 @@ export default function UserAvatar({ name, initials, loadError }: UserAvatarProp
                   Não foi possível carregar o nome do usuário.
                 </p>
               )}
+              <Menu.Item
+                onClick={() => navigate('/conta')}
+                className="flex cursor-pointer items-center gap-2 rounded-none px-3 py-2 outline-none data-highlighted:bg-slate-100"
+              >
+                <Settings aria-hidden="true" className="size-4" />
+                Minha conta
+              </Menu.Item>
               <Menu.Item
                 onClick={handleLogout}
                 disabled={isSigningOut}

@@ -32,7 +32,7 @@ export function useMyProjects() {
       } catch (requestError) {
         if (controller.signal.aborted) return
         if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
-          navigate('/', { replace: true })
+          navigate('/login', { replace: true })
           return
         }
         const message = axios.isAxiosError<{ error?: string }>(requestError)

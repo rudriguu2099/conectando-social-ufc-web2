@@ -13,7 +13,8 @@ const REFRESH_COOKIE = 'refreshToken'
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'strict',
-  secure: process.env.NODE_ENV === 'production',
+  // https only when the site is served over https; on plain http the browser would drop the cookie
+  secure: process.env.APP_URL?.startsWith('https://') ?? false,
   path: '/api/auth',
 } as const
 
@@ -22,6 +23,8 @@ function sendSession(res: Response, { refreshToken, ...body }: authService.Sessi
   res.cookie(REFRESH_COOKIE, refreshToken, { ...cookieOptions, maxAge: REFRESH_TTL_MS })
   res.status(status).json(body)
 }
+
+export const clearRefreshCookie = (res: Response) => res.clearCookie(REFRESH_COOKIE, cookieOptions)
 
 function readRefreshCookie(req: Request) {
   return req.headers.cookie?.match(new RegExp(`(?:^|;\\s*)${REFRESH_COOKIE}=([^;]+)`))?.[1]
@@ -40,14 +43,14 @@ export async function refresh(req: Request, res: Response) {
   try {
     sendSession(res, await authService.refresh(readRefreshCookie(req)))
   } catch (e) {
-    if (e instanceof HttpError) res.clearCookie(REFRESH_COOKIE, cookieOptions)
+    if (e instanceof HttpError) clearRefreshCookie(res)
     throw e
   }
 }
 
 export async function logout(req: Request, res: Response) {
   await authService.logout(readRefreshCookie(req))
-  res.clearCookie(REFRESH_COOKIE, cookieOptions)
+  clearRefreshCookie(res)
   res.status(204).end()
 }
 

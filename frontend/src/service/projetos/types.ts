@@ -16,7 +16,21 @@ export type ProjectPerson = {
 }
 
 export type ProjectTeamMember = ProjectPerson & {
+  email?: string
   teamRole: string
+}
+
+export type ProjectAttachmentCategory = 'REQUIREMENTS' | 'DESIGN' | 'CODE' | 'REPORT' | 'OTHER'
+
+export type ProjectAttachment = {
+  id: string
+  fileName: string
+  mimeType: string
+  size: number
+  category: ProjectAttachmentCategory
+  createdAt: string
+  uploadedBy: ProjectPerson
+  canDelete: boolean
 }
 
 export type ProjectCard = {
@@ -42,6 +56,8 @@ export type MyDemand = ProjectCard & {
   statusReason: string | null
   professor: ProjectPerson | null
   teamSize: number
+  /** Só demandas que nunca tiveram equipe: em análise, rejeitadas, disponíveis ou canceladas antes da candidatura. */
+  canRemove: boolean
 }
 
 export type PendingApplication = ProjectCard & {
@@ -56,6 +72,9 @@ export type ProjectPermissions = {
   apply: boolean
   reviewApplication: boolean
   cancel: boolean
+  edit: boolean
+  editRepo: boolean
+  complete: boolean
 }
 
 export type ProjectContact = {
@@ -85,6 +104,7 @@ export type Project = ProjectCard & {
   professor: ProjectPerson | null
   discipline: string | null
   team: ProjectTeamMember[]
+  attachments: ProjectAttachment[] | null
   contact: ProjectContact
   application: ProjectApplication
   permissions: ProjectPermissions
@@ -114,6 +134,21 @@ export type ApplicationPayload = {
 
 export type ProjectReasonPayload = {
   reason?: string
+}
+
+export type ProjectUpdatePayload = {
+  phase?: ProjectPhase
+  figmaUrl?: string
+  repoUrl?: string
+}
+
+export type ProjectTeamMemberPayload = {
+  email: string
+  teamRole: string
+}
+
+export type ReplaceProjectTeamPayload = {
+  members: ProjectTeamMemberPayload[]
 }
 
 export type PendingProjects = {

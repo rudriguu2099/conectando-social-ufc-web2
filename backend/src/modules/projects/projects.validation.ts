@@ -41,13 +41,19 @@ export type DemandInput = ReturnType<typeof parseDemand>
 
 export const parseReason = (b: Body) => optionalText(b.reason, 'Motivo', REASON_MAX)
 
+export const MAX_TEAM = MAX_TEAMMATES + 1
+
+export function parseMember(m: Body | null) {
+  const email = parseEmail(m?.email)
+  return { email, teamRole: requiredText(m?.teamRole, `Função de ${email}`, TEAM_ROLE_MAX) }
+}
+
+export const parseTeamRole = (b: Body) => requiredText(b.teamRole, 'Função', TEAM_ROLE_MAX)
+
 function parseMembers(raw: unknown, max: number) {
   if (!Array.isArray(raw)) throw invalid('Informe a lista de membros.')
-  if (raw.length > max) throw invalid(`A equipe pode ter até ${MAX_TEAMMATES + 1} pessoas.`)
-  const members = raw.map((m: Body | null) => {
-    const email = parseEmail(m?.email)
-    return { email, teamRole: requiredText(m?.teamRole, `Função de ${email}`, TEAM_ROLE_MAX) }
-  })
+  if (raw.length > max) throw invalid(`A equipe pode ter até ${MAX_TEAM} pessoas.`)
+  const members = raw.map(parseMember)
   if (new Set(members.map((m) => m.email)).size !== members.length)
     throw invalid('Há um e-mail repetido na equipe.')
   return members
@@ -70,7 +76,7 @@ export type ApplicationInput = ReturnType<typeof parseApplication>
 // flow 6
 
 export function parseTeam(b: Body) {
-  const members = parseMembers(b.members, MAX_TEAMMATES + 1)
+  const members = parseMembers(b.members, MAX_TEAM)
   if (!members.length) throw invalid('A equipe precisa de pelo menos um membro.')
   return members
 }
@@ -117,19 +123,37 @@ const MIME_TYPES: Record<string, string> = {
 }
 const CATEGORIES = ['REQUIREMENTS', 'DESIGN', 'CODE', 'REPORT', 'OTHER'] as const
 
+export const extensionOf = (fileName: string) =>
+  fileName.includes('.') ? (fileName.split('.').pop()?.toLowerCase() ?? '') : ''
+
+function parseCategory(v: unknown) {
+  if (!CATEGORIES.includes(v as AttachmentCategory)) throw invalid('Escolha a categoria.')
+  return v as AttachmentCategory
+}
+
 export function parseAttachment(query: Body, body: unknown) {
   const fileName = requiredText(query.fileName, 'Nome do arquivo', SHORT_MAX)
-  const extension = fileName.split('.').pop()?.toLowerCase() ?? ''
-  if (!Object.hasOwn(MIME_TYPES, extension) || !fileName.includes('.'))
+  const extension = extensionOf(fileName)
+  if (!Object.hasOwn(MIME_TYPES, extension))
     throw invalid('Formato não aceito: use PDF, PNG, JPG, DOCX, XLSX ou ZIP.')
-  if (!CATEGORIES.includes(query.category as AttachmentCategory))
-    throw invalid('Escolha a categoria.')
+  const category = parseCategory(query.category)
   if (!Buffer.isBuffer(body) || !body.length) throw invalid('Envie o arquivo.')
   return {
     fileName,
     mimeType: MIME_TYPES[extension],
-    category: query.category as AttachmentCategory,
+    category,
     content: body,
   }
 }
 export type AttachmentInput = ReturnType<typeof parseAttachment>
+
+// rename and recategorize; the service checks that the extension stays the same
+export function parseAttachmentUpdate(b: Body) {
+  const data: { fileName?: string; category?: AttachmentCategory } = {}
+  if (b.fileName !== undefined)
+    data.fileName = requiredText(b.fileName, 'Nome do arquivo', SHORT_MAX)
+  if (b.category !== undefined) data.category = parseCategory(b.category)
+  if (!Object.keys(data).length) throw invalid('Nada para alterar.')
+  return data
+}
+export type AttachmentUpdate = ReturnType<typeof parseAttachmentUpdate>

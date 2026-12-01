@@ -1,6 +1,6 @@
 # Documento de Visão: Conectando Social UFC
 
-Versão de 16/11/2026.
+Versão de 01/12/2026.
 
 O Conectando Social UFC liga demandas da comunidade externa a equipes de disciplinas extensionistas da UFC e guarda o que cada projeto produziu. O MVP fica pronto até o início de dezembro de 2026. Ele precisa mostrar o ciclo completo: demanda enviada, equipe aprovada, fases atualizadas e projeto concluído com repositório e Figma registrados.
 
@@ -124,7 +124,6 @@ Os itens abaixo ficam fora para caber no prazo. A primeira lista pode entrar dep
 - Busca e filtro por área na vitrine
 - Organização do GitHub da instituição para os repositórios
 - Portfólio público do aluno e retorno do parceiro ao fim do projeto
-- Deploy público: no MVP o sistema roda com Docker a partir do GitHub; a publicação vem depois
 
 ### Não faz parte do produto
 
@@ -142,8 +141,8 @@ O prazo de cinco semanas e a equipe de quatro pessoas definem o tamanho do MVP. 
 | Prazo | Fim de novembro ou início de dezembro de 2026; o plano mira 4/12 |
 | Equipe | 4 pessoas |
 | Tecnologia | React + Vite, Node + Express, Prisma + PostgreSQL e Docker Compose |
-| Interface | Mobile first, com componentes do MUI (o mesmo kit usado no Figma) |
-| Hospedagem | O código fica no GitHub e roda com Docker; sem deploy público no MVP; a publicação vem depois |
+| Interface | Mobile first, com React, Tailwind CSS e componentes do shadcn/ui; o protótipo do Figma é a referência visual |
+| Hospedagem | O código fica no GitHub e roda com Docker; para a apresentação o sistema é hospedado numa imagem só, com o front e a API, ao lado de um PostgreSQL |
 | Repositórios dos projetos | No perfil do professor responsável, que registra o link; no MVP aceita-se o perfil de um aluno |
 | Critério das demandas | O da disciplina: o professor confirma. Demandas de setores da UFC entram |
 | Parceiro | Tem conta: envia demandas e acompanha o status de cada uma |

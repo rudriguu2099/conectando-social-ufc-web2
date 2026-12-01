@@ -6,9 +6,12 @@ import type {
   MyProject,
   PendingProjects,
   Project,
+  ProjectAttachmentCategory,
   ProjectCard,
   ProjectReasonPayload,
   ProjectTab,
+  ProjectUpdatePayload,
+  ReplaceProjectTeamPayload,
 } from './types'
 
 const PROJECTS_BASE_URL = '/projects'
@@ -35,8 +38,8 @@ export async function getPendingProjects() {
 }
 
 /** Busca os detalhes de um projeto pelo seu identificador. */
-export async function getProject(id: string) {
-  const { data } = await httpClient.get<Project>(`${PROJECTS_BASE_URL}/${id}`)
+export async function getProject(id: string, signal?: AbortSignal) {
+  const { data } = await httpClient.get<Project>(`${PROJECTS_BASE_URL}/${id}`, { signal })
   return data
 }
 
@@ -46,7 +49,7 @@ export async function createDemand(payload: DemandPayload) {
   return data
 }
 
-/** Exclui uma demanda. O endpoint ainda precisa ser implementado no backend. */
+/** Apaga (desativa no banco) uma demanda que nunca teve equipe. */
 export async function deleteDemand(id: string) {
   await httpClient.delete(`${PROJECTS_BASE_URL}/${id}`)
 }
@@ -84,6 +87,54 @@ export async function approveApplication(id: string) {
 /** Rejeita a candidatura pendente e devolve o projeto à vitrine. */
 export async function rejectApplication(id: string) {
   const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/application/reject`)
+  return data
+}
+
+/** Atualiza a fase e os links permitidos de um projeto em andamento. */
+export async function updateProject(id: string, payload: ProjectUpdatePayload) {
+  const { data } = await httpClient.patch<Project>(`${PROJECTS_BASE_URL}/${id}`, payload)
+  return data
+}
+
+/** Substitui os membros da equipe de um projeto em andamento. */
+export async function replaceProjectTeam(id: string, payload: ReplaceProjectTeamPayload) {
+  const { data } = await httpClient.put<Project>(`${PROJECTS_BASE_URL}/${id}/team`, payload)
+  return data
+}
+
+/** Conclui um projeto em andamento. */
+export async function completeProject(id: string) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/complete`)
+  return data
+}
+
+/** Envia um anexo como corpo binário, com nome e categoria na query string. */
+export async function addProjectAttachment(
+  id: string,
+  file: File,
+  category: ProjectAttachmentCategory,
+) {
+  const { data } = await httpClient.post<Project>(`${PROJECTS_BASE_URL}/${id}/attachments`, file, {
+    params: { fileName: file.name, category },
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+  })
+  return data
+}
+
+/** Baixa um anexo como Blob para o navegador. */
+export async function downloadProjectAttachment(id: string, attachmentId: string) {
+  const { data } = await httpClient.get<Blob>(
+    `${PROJECTS_BASE_URL}/${id}/attachments/${attachmentId}`,
+    { responseType: 'blob' },
+  )
+  return data
+}
+
+/** Remove um anexo e retorna o projeto atualizado. */
+export async function removeProjectAttachment(id: string, attachmentId: string) {
+  const { data } = await httpClient.delete<Project>(
+    `${PROJECTS_BASE_URL}/${id}/attachments/${attachmentId}`,
+  )
   return data
 }
 

@@ -60,7 +60,7 @@ async function call(method: string, path: string, as?: string, body?: object) {
     },
     body: body && JSON.stringify(body),
   })
-  return { status: r.status, body: await r.json() }
+  return { status: r.status, body: r.status === 204 ? null : await r.json() }
 }
 const get = (path: string, as?: string) => call('GET', path, as)
 const post = (path: string, as?: string, body?: object) => call('POST', path, as, body)
@@ -255,6 +255,7 @@ test('application: validation', async () => {
     edit: false,
     editRepo: false,
     complete: false,
+    remove: false,
   })
   assert.equal(
     (await post(`/projects/${await newDemand()}/application`, 'ana', application())).status,
@@ -412,6 +413,8 @@ test('team: edited as a whole by members or the professor, never empty', async (
     400,
     'not a student',
   )
+  const withoutAna = [{ email: users.bruno.email, teamRole: 'Dev' }]
+  assert.equal((await put(url, 'ana', { members: withoutAna })).status, 400, 'student leaving')
 
   // e-mails only for who edits the team
   assert.equal((await get(`/projects/${id}`, 'ana')).body.team[0].email, users.ana.email)
@@ -438,7 +441,11 @@ test('attachments: team uploads, students, professors and the owner download, vi
   assert.equal((await upload(id, 'ana', 'virus.exe')).status, 400)
   assert.equal((await upload(id, 'ana', 'semextensao')).status, 400)
   assert.equal((await upload(id, 'ana', 'req.pdf', '')).status, 400)
-  assert.equal((await upload(id, 'ana', 'big.zip', 'x'.repeat(20 * 1024 * 1024 + 1))).status, 413)
+  const big = await upload(id, 'ana', 'big.zip', 'x'.repeat(20 * 1024 * 1024 + 1))
+  assert.deepEqual([big.status, big.body.error], [413, 'A requisição passa do limite de 20 MB.'])
+  // JSON has its own limit, in any route
+  const json = await patch(`/projects/${id}`, 'ana', { figmaUrl: 'x'.repeat(200 * 1024) })
+  assert.deepEqual([json.status, json.body.error], [413, 'A requisição passa do limite de 100 KB.'])
 
   const r = await upload(id, 'ana', 'Requisitos.PDF', 'pdf da ana')
   assert.equal(r.status, 201)
@@ -473,6 +480,153 @@ test('attachments: team uploads, students, professors and the owner download, vi
   assert.deepEqual(await readdir(process.env.UPLOAD_DIR as string), [], 'files removed')
 })
 
+test('delete demand: only the owner, only while it never had a team, and the row stays deactivated', async () => {
+  const inReview = await newDemand()
+  assert.equal((await del(`/projects/${inReview}`)).status, 401)
+  for (const as of ['ana', 'carla'])
+    assert.equal((await del(`/projects/${inReview}`, as)).status, 403, as)
+  assert.equal((await del(`/projects/${inReview}`, 'otherPartner')).status, 404, 'hidden demand')
+  assert.equal((await get(`/projects/${inReview}`, 'partner')).body.permissions.remove, true)
+  assert.equal((await del(`/projects/${inReview}`, 'partner')).status, 204)
+  assert.equal((await get(`/projects/${inReview}`, 'partner')).status, 404)
+  assert.equal((await del(`/projects/${inReview}`, 'partner')).status, 404, 'only once')
+  const row = await prisma.project.findUniqueOrThrow({ where: { id: inReview } })
+  assert.ok(row.deactivatedAt, 'kept in the database, deactivated')
+  assert.equal(row.status, 'IN_REVIEW', 'status kept for history')
+  const pending = (await get('/projects/pending', 'carla')).body.demands
+  assert.ok(!pending.some((p: { id: string }) => p.id === inReview), 'off the pending list')
+
+  const rejected = await newDemand()
+  await post(`/projects/${rejected}/reject`, 'carla')
+  assert.equal((await del(`/projects/${rejected}`, 'partner')).status, 204)
+
+  // available: leaves the showcase and its page
+  const available = await newAvailable()
+  assert.equal((await get(`/projects/${available}`, 'partner')).body.permissions.remove, true)
+  assert.equal((await del(`/projects/${available}`, 'partner')).status, 204)
+  const showcase = (await get('/projects')).body
+  assert.ok(!showcase.some((p: { id: string }) => p.id === available), 'off the showcase')
+  assert.equal((await get(`/projects/${available}`, 'ana')).status, 404)
+
+  const canceledEarly = await newAvailable()
+  await post(`/projects/${canceledEarly}/cancel`, 'partner')
+  assert.equal((await del(`/projects/${canceledEarly}`, 'partner')).status, 204)
+
+  // the partner's list says it too, and drops it once deactivated
+  const mine = async () =>
+    (await get('/projects/mine', 'partner')).body as { id: string; canRemove: boolean }[]
+  const canRemove = async (id: string) => (await mine()).find((p) => p.id === id)?.canRemove
+  const fresh = await newDemand()
+  assert.equal(await canRemove(fresh), true)
+  assert.ok(!(await mine()).some((p) => p.id === inReview), 'off my demands')
+
+  // a project that had a team keeps its history
+  const awaiting = await newAwaiting()
+  assert.equal(await canRemove(awaiting), false)
+  assert.equal((await del(`/projects/${awaiting}`, 'partner')).status, 409)
+  const canceled = await newInProgress()
+  await post(`/projects/${canceled}/cancel`, 'carla')
+  assert.equal(await canRemove(canceled), false)
+  assert.equal((await del(`/projects/${canceled}`, 'partner')).status, 409)
+  assert.equal((await get(`/projects/${canceled}`, 'partner')).status, 200)
+})
+
+test('team member by member: list, add, change role and remove, with the rules of PUT', async () => {
+  const id = await newInProgress()
+  const url = `/projects/${id}/team`
+  const roles = (team: { id: string; teamRole: string }[]) =>
+    team.map((m) => [m.id, m.teamRole]).sort()
+
+  // the same team as the project page, e-mails only for who edits
+  const visitor = await get(url)
+  assert.deepEqual(
+    roles(visitor.body),
+    [
+      [users.ana.id, 'PO'],
+      [users.bruno.id, 'Front-end'],
+    ].sort(),
+  )
+  assert.equal(visitor.body[0].email, undefined)
+  assert.ok((await get(url, 'ana')).body.every((m: { email?: string }) => m.email))
+  assert.deepEqual((await get(`/projects/${await newAwaiting()}/team`)).body, [], 'not approved')
+
+  const outsider = { email: users.outsider.email, teamRole: 'QA' }
+  assert.equal((await post(url, undefined, outsider)).status, 401)
+  assert.equal((await post(url, 'outsider', outsider)).status, 403)
+  assert.equal((await post(url, 'ana', { email: users.outsider.email })).status, 400, 'no role')
+  assert.equal((await post(url, 'ana', { email: users.daniel.email, teamRole: 'QA' })).status, 400)
+  assert.equal((await post(url, 'ana', { email: users.bruno.email, teamRole: 'QA' })).status, 409)
+  const added = await post(url, 'ana', outsider)
+  assert.equal(added.status, 201)
+  assert.equal(added.body.team.length, 3)
+  assert.equal((await patch(`/projects/${id}`, 'outsider', { phase: 'DESIGN' })).status, 200)
+
+  const member = (userId: string) => `${url}/${userId}`
+  assert.equal((await patch(member(users.outsider.id), 'partner', { teamRole: 'Dev' })).status, 403)
+  assert.equal((await patch(member(users.outsider.id), 'ana', {})).status, 400)
+  assert.equal((await patch(member(users.daniel.id), 'ana', { teamRole: 'Dev' })).status, 404)
+  assert.equal((await patch(member('abc'), 'ana', { teamRole: 'Dev' })).status, 404)
+  const changed = await patch(member(users.outsider.id), 'bruno', { teamRole: 'Back-end' })
+  assert.equal(
+    changed.body.team.find((m: { id: string }) => m.id === users.outsider.id).teamRole,
+    'Back-end',
+  )
+
+  assert.equal((await del(member(users.ana.id), 'ana')).status, 400, 'student leaving')
+  assert.equal((await del(member(users.outsider.id), 'ana')).status, 200)
+  assert.equal((await patch(`/projects/${id}`, 'outsider', { phase: 'DESIGN' })).status, 403)
+  assert.equal((await del(member(users.bruno.id), 'carla')).status, 200)
+  assert.equal((await del(member(users.ana.id), 'carla')).status, 400, 'never empty')
+  assert.deepEqual(roles((await get(url)).body), [[users.ana.id, 'PO']])
+
+  await post(`/projects/${id}/cancel`, 'carla')
+  assert.equal((await post(url, 'ana', outsider)).status, 409, 'RN08')
+  assert.equal((await patch(member(users.ana.id), 'ana', { teamRole: 'Dev' })).status, 409)
+})
+
+test('attachments: list, rename and recategorize, by who uploaded or the professor', async () => {
+  const id = await newInProgress()
+  const url = `/projects/${id}/attachments`
+  assert.deepEqual((await get(url, 'partner')).body, [])
+  const a = (await upload(id, 'ana', 'requisitos.pdf')).body.attachments[0]
+
+  assert.equal((await get(url)).status, 401)
+  assert.equal((await get(url, 'otherPartner')).status, 403)
+  for (const as of ['partner', 'outsider', 'daniel', 'bruno'])
+    assert.deepEqual(
+      (await get(url, as)).body.map((x: { id: string }) => x.id),
+      [a.id],
+      as,
+    )
+
+  const file = `${url}/${a.id}`
+  assert.equal((await patch(file, 'bruno', { category: 'DESIGN' })).status, 403)
+  assert.equal((await patch(file, 'partner', { category: 'DESIGN' })).status, 403)
+  for (const body of [{}, { category: 'X' }, { fileName: 'requisitos.docx' }, { fileName: ' ' }])
+    assert.equal((await patch(file, 'ana', body)).status, 400, JSON.stringify(body))
+  assert.equal((await patch(`${url}/abc`, 'ana', { category: 'DESIGN' })).status, 404)
+
+  const r = await patch(file, 'ana', { fileName: 'Requisitos v2.PDF', category: 'REPORT' })
+  const [edited] = r.body.attachments
+  assert.deepEqual(
+    [edited.fileName, edited.category, edited.mimeType],
+    ['Requisitos v2.PDF', 'REPORT', 'application/pdf'],
+  )
+  assert.equal(
+    (await patch(file, 'carla', { category: 'CODE' })).body.attachments[0].category,
+    'CODE',
+  )
+  const download = await fetch(base + file, {
+    headers: { authorization: `Bearer ${users.partner.token}` },
+  })
+  assert.match(download.headers.get('content-disposition') ?? '', /Requisitos v2\.PDF/)
+
+  await patch(`/projects/${id}`, 'carla', { repoUrl, figmaUrl })
+  await post(`/projects/${id}/complete`, 'carla')
+  assert.equal((await patch(file, 'ana', { category: 'OTHER' })).status, 409, 'RN08')
+  assert.equal((await get(url, 'partner')).body.length, 1, 'still listed')
+})
+
 test('complete: only the responsible professor, with both links; then read-only', async () => {
   const id = await newInProgress()
   assert.equal((await post(`/projects/${id}/complete`, 'ana')).status, 403)
@@ -498,7 +652,9 @@ test('complete: only the responsible professor, with both links; then read-only'
     ).status,
     409,
   )
+  const files = await readdir(process.env.UPLOAD_DIR as string)
   assert.equal((await upload(id, 'ana', 'tarde.pdf')).status, 409)
+  assert.deepEqual(await readdir(process.env.UPLOAD_DIR as string), files, 'no orphan file')
   const file = `/projects/${id}/attachments/${attachment.id}`
   assert.equal((await del(file, 'carla')).status, 409)
   const download = await fetch(base + file, {

@@ -91,6 +91,7 @@ model Project {
   semester         String? // e.g. 2026.2
   repoUrl          String?
   figmaUrl         String?
+  deactivatedAt    DateTime? // the partner deleted it; the row stays for history, hidden everywhere
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   members          ProjectMember[]

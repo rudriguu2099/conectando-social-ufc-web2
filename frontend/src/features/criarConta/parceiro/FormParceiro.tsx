@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { Checkbox } from '@/components/ui/checkbox'
 import AuthField from '@/features/auth/components/AuthField'
 import AuthFormNotice from '@/features/auth/components/AuthFormNotice'
@@ -102,24 +101,27 @@ export default function FormParceiro() {
       </AuthField>
 
       <div className="space-y-3 pt-2">
+        <p
+          id="terms-text"
+          className="border-l-2 border-neutral-300 pl-3 font-serif text-base leading-6 text-neutral-700"
+        >
+          Entendo que os projetos são feitos por estudantes, dentro de disciplinas da UFC e sem
+          custo; que o prazo segue o semestre letivo e o resultado pode ser um protótipo; e que não
+          há garantia de conclusão, manutenção ou hospedagem. Autorizo o uso dos meus dados de
+          contato para que professores e alunos da UFC falem comigo sobre as demandas que eu enviar.
+        </p>
         <label htmlFor="terms" className="flex items-center gap-3 text-lg text-neutral-800">
           <Checkbox
             id="terms"
             name="terms"
             required
+            aria-describedby="terms-text"
             checked={form.termsAccepted}
             onCheckedChange={(checked) => updateField('termsAccepted', checked === true)}
           />
           Li e aceito o termo de ciência
         </label>
         {errors.termsAccepted && <AuthFormNotice>{errors.termsAccepted}</AuthFormNotice>}
-        <p className="font-serif text-base leading-6 text-neutral-700">
-          Os projetos são feitos por estudantes, sem custo, no ritmo do semestre e podem terminar
-          como protótipo. Seus dados são tratados para aparecerem para professores e alunos.
-        </p>
-        <Link to="/termos" className="block font-serif text-base text-neutral-800 underline">
-          Ler o termo completo
-        </Link>
       </div>
 
       <AuthSubmitButton type="submit" disabled={isSubmitting}>

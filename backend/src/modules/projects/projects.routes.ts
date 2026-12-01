@@ -24,6 +24,7 @@ projectsRoutes.post(
   requireRole('PARTNER', 'PROFESSOR'),
   projectsController.cancel,
 )
+projectsRoutes.delete('/:id', partner, projectsController.remove)
 
 // application (flow 5)
 projectsRoutes.post('/:id/application', student, projectsController.apply)
@@ -34,9 +35,19 @@ projectsRoutes.post('/:id/application/reject', professor, projectsController.rej
 // the attachment comes as the raw body, with fileName and category in the query
 const rawFile = express.raw({ type: () => true, limit: MAX_ATTACHMENT_SIZE })
 projectsRoutes.patch('/:id', authenticate, projectsController.update)
+projectsRoutes.get('/:id/team', authenticateOptional, projectsController.team)
+projectsRoutes.post('/:id/team', authenticate, projectsController.addMember)
 projectsRoutes.put('/:id/team', authenticate, projectsController.replaceTeam)
+projectsRoutes.patch('/:id/team/:userId', authenticate, projectsController.updateMember)
+projectsRoutes.delete('/:id/team/:userId', authenticate, projectsController.removeMember)
 projectsRoutes.post('/:id/complete', professor, projectsController.complete)
+projectsRoutes.get('/:id/attachments', authenticate, projectsController.attachments)
 projectsRoutes.post('/:id/attachments', authenticate, rawFile, projectsController.addAttachment)
+projectsRoutes.patch(
+  '/:id/attachments/:attachmentId',
+  authenticate,
+  projectsController.updateAttachment,
+)
 projectsRoutes.get(
   '/:id/attachments/:attachmentId',
   authenticate,

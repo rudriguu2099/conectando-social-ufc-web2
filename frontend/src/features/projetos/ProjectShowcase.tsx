@@ -1,3 +1,4 @@
+import { useUserAvatar } from '@/components/layout/useUserAvatar'
 import ProjectCard from '@/features/projetos/components/ProjectCard'
 import { useProjectShowcase } from '@/features/projetos/useProjectShowcase'
 import type { ProjectTab } from '@/service/projetos/types'
@@ -9,6 +10,7 @@ const tabs: { value: ProjectTab; label: string }[] = [
 ]
 
 export default function ProjectShowcase() {
+  const { role } = useUserAvatar()
   const { activeTab, setActiveTab, projects, isLoading, error } = useProjectShowcase()
   const activeTabLabel = tabs.find((tab) => tab.value === activeTab)?.label ?? 'Disponíveis'
 
@@ -58,7 +60,7 @@ export default function ProjectShowcase() {
         ) : projects.length ? (
           <div className="grid grid-cols-1 gap-x-6 md:grid-cols-3">
             {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard key={project.id} project={project} canApply={role === 'STUDENT'} />
             ))}
           </div>
         ) : (
