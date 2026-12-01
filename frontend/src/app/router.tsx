@@ -10,6 +10,7 @@ import MeusProjetosPage from '@/pages/MeusProjetosPage'
 import MinhasDemandasPage from '@/pages/MinhasDemandasPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import PendenciasPage from '@/pages/PendenciasPage'
+import ProjectDetailsPage from '@/pages/ProjectDetailsPage'
 import RedefinirSenhaPage from '@/pages/RedefinirSenhaPage'
 
 export const router = createBrowserRouter([
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/home', element: <HomePage /> },
       { path: '/projetos/:id/candidatura', element: <CandidaturaPage /> },
+      { path: '/projetos/:id', element: <ProjectDetailsPage /> },
       { path: '/minhas-demandas', element: <MinhasDemandasPage /> },
       { path: '/meus-projetos', element: <MeusProjetosPage /> },
       { path: '/pendencias', element: <PendenciasPage /> },
