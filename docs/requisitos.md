@@ -32,8 +32,7 @@ Visitantes só leem, e parceiros enviam e acompanham as próprias demandas; um p
 | Candidatar equipe | Não | Sim | Não | Não |
 | Aprovar ou rejeitar demanda | Não | Não | Sim | Não |
 | Aprovar ou recusar candidatura | Não | Não | Só o professor indicado | Não |
-| Mudar fase, link do Figma e anexos | Não | Só membros da equipe | Só o responsável | Não |
-| Registrar link do repositório | Não | Não | Só o responsável | Não |
+| Mudar fase, links do repositório e do Figma e anexos | Não | Só membros da equipe | Só o responsável | Não |
 | Concluir ou cancelar projeto em andamento | Não | Não | Só o responsável | Não |
 | Cancelar demanda em análise ou disponível | Não | Não | Só disponível | Só a própria |
 | Apagar (desativar) demanda que nunca teve equipe (em análise, rejeitada, disponível ou cancelada) | Não | Não | Não | Só a própria |
@@ -61,7 +60,7 @@ Os 19 requisitos essenciais fecham o fluxo de ponta a ponta; os 3 importantes s�
 | RF12 | Equipe | O professor indicado aprova a candidatura (projeto vai para Em andamento, fase Requisitos) ou a recusa (equipe removida, projeto volta a Disponível) | Essencial |
 | RF13 | Equipe | Membros e professor responsável adicionam ou removem membros e mudam funções durante o andamento | Importante |
 | RF14 | Acompanhamento | Membros e professor responsável mudam a fase: Requisitos, Design, Desenvolvimento ou Validação | Essencial |
-| RF15 | Acompanhamento | O professor responsável registra e altera o link do repositório no GitHub | Essencial |
+| RF15 | Acompanhamento | Membros e professor responsável registram e alteram o link do repositório no GitHub | Essencial |
 | RF16 | Acompanhamento | Membros e professor responsável registram e alteram o link do protótipo no Figma | Essencial |
 | RF17 | Acompanhamento | Membros e professor responsável enviam anexos com categoria (Requisitos, Design, Código, Relatório ou Outro); alunos, professores e o parceiro do projeto baixam; quem enviou ou o professor responsável remove | Essencial |
 | RF18 | Conclusão | O professor responsável conclui o projeto, desde que os links do repositório e do Figma estejam registrados | Essencial |
@@ -89,12 +88,12 @@ Cada projeto tem um status por vez, e só as transições da tabela são permiti
 
 | ID | Regra |
 | --- | --- |
-| RN01 | A fase só existe com o projeto Em andamento; começa em Requisitos e pode avançar ou voltar |
+| RN01 | A fase só existe com o projeto Em andamento; começa em Requisitos e pode avançar ou voltar; no projeto concluído, a fase aparece como Concluído |
 | RN02 | Um projeto tem no máximo uma candidatura pendente ou uma equipe por vez |
 | RN03 | Quem envia a candidatura faz parte da equipe, e todos os membros precisam ter conta de aluno |
 | RN04 | Só o professor indicado avalia a candidatura e, ao aprová-la, torna-se o professor responsável |
 | RN05 | O critério para aceitar uma demanda é o da disciplina, e qualquer professor pode avaliar demandas Em análise; demandas de setores da UFC são aceitas |
-| RN06 | O repositório fica no perfil do professor responsável, que registra o link; no MVP aceita-se o perfil de um aluno |
+| RN06 | O repositório fica de preferência no perfil do professor responsável; membros da equipe e o professor registram o link; no MVP aceita-se o perfil de um aluno |
 | RN07 | Só membros da equipe e o professor responsável alteram um projeto Em andamento |
 | RN08 | Projetos Concluídos, Cancelados e Rejeitados ficam somente para leitura |
 | RN09 | Visitantes nunca veem contato de parceiro nem anexos, e um parceiro não vê o contato de outros parceiros |

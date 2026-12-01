@@ -1,6 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { localStorageKeys } from '@/app/config/localStorageKeys'
 import { Button } from '@/components/ui/button'
 import type { ProjectPhase } from '@/service/projetos/types'
 import { formatRelativeTime, getProjectStatusLabel } from '@/utils/projectFormatters'
@@ -88,7 +87,6 @@ export default function ProjectDetailsPage() {
         />
         <ProjectDetailsSidebar
           project={project}
-          isLoggedIn={Boolean(localStorage.getItem(localStorageKeys.ACCESS_TOKEN))}
           isBusy={details.isBusy}
           onPhaseChange={(phase: ProjectPhase) => void details.changePhase(phase)}
           onEditLink={details.openLinkEditor}
