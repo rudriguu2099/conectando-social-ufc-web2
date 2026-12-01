@@ -73,7 +73,6 @@ export type ProjectPermissions = {
   reviewApplication: boolean
   cancel: boolean
   edit: boolean
-  editRepo: boolean
   complete: boolean
 }
 

@@ -382,7 +382,7 @@ async function touchInProgress(
 
 export async function updateProject(id: string, data: ProjectUpdate, user: LoggedUser) {
   const project = await findVisible(id, user)
-  policy.assertCan(data.repoUrl === undefined ? 'edit' : 'editRepo', project, user)
+  policy.assertCan('edit', project, user)
   await touchInProgress(prisma, id, data)
   return getById(id, user)
 }
