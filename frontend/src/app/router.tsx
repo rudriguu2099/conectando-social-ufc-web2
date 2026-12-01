@@ -7,6 +7,7 @@ import EntrarPage from '@/pages/EntrarPage'
 import EsqueciSenhaPage from '@/pages/EsqueciSenhaPage'
 import HomePage from '@/pages/HomePage'
 import MeusProjetosPage from '@/pages/MeusProjetosPage'
+import MinhaContaPage from '@/pages/MinhaContaPage'
 import MinhasDemandasPage from '@/pages/MinhasDemandasPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import PendenciasPage from '@/pages/PendenciasPage'
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
       { path: '/minhas-demandas', element: <MinhasDemandasPage /> },
       { path: '/meus-projetos', element: <MeusProjetosPage /> },
       { path: '/pendencias', element: <PendenciasPage /> },
+      { path: '/conta', element: <MinhaContaPage /> },
     ],
   },
   {

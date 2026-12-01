@@ -12,6 +12,7 @@ import { requireRole } from './auth.middleware.ts'
 import { hashPassword, verifyPassword } from './password.ts'
 
 delete process.env.SMTP_HOST // never send real emails from tests
+delete process.env.BREVO_API_KEY
 
 const server = app.listen(0)
 const base = `http://localhost:${(server.address() as AddressInfo).port}`

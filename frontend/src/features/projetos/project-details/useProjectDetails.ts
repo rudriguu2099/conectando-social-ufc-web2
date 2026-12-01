@@ -21,7 +21,7 @@ import type {
   ProjectPhase,
 } from '@/service/projetos/types'
 import { type LinkKind, maxAttachmentSize, type TeamDraft } from './constants'
-import { getErrorMessage, validateProjectLink } from './utils'
+import { getErrorMessage, getProjectNoun, validateProjectLink } from './utils'
 
 export function useProjectDetails(projectId: string | undefined) {
   const navigate = useNavigate()
@@ -306,6 +306,7 @@ export function useProjectDetails(projectId: string | undefined) {
   async function cancelProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!project) return
+    const noun = getProjectNoun(project)
     setBusyAction('cancel')
     try {
       setProject(
@@ -313,9 +314,14 @@ export function useProjectDetails(projectId: string | undefined) {
       )
       setCancelDialogOpen(false)
       setCancelReason('')
-      toast.success('Projeto cancelado.')
+      toast.success(noun === 'demanda' ? 'Demanda cancelada.' : 'Projeto cancelado.')
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Não foi possível cancelar o projeto.'))
+      toast.error(
+        getErrorMessage(
+          error,
+          `Não foi possível cancelar ${noun === 'demanda' ? 'a demanda' : 'o projeto'}.`,
+        ),
+      )
     } finally {
       setBusyAction(null)
     }

@@ -7,7 +7,7 @@ export default function CandidaturaPage() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-7 sm:px-8 sm:py-9">
       <Link
-        to="/home"
+        to="/"
         className="mb-6 inline-flex items-center gap-1 text-sm text-slate-700 underline underline-offset-2 hover:text-sky-800"
       >
         <ArrowLeft aria-hidden="true" size={16} />

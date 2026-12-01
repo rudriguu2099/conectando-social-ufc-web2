@@ -12,6 +12,7 @@ export default function MyProjectCard({ project }: { project: MyProject }) {
       <h2 className="mt-2 text-base font-bold leading-snug text-slate-950">
         <Link
           to={`/projetos/${project.id}`}
+          state={{ backTo: '/meus-projetos', backLabel: 'Meus projetos' }}
           className="text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-sky-800"
         >
           {project.title}

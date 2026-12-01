@@ -8,6 +8,8 @@ export const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000 // renewed on every refres
 function jwtSecret() {
   const s = process.env.JWT_SECRET
   if (!s) throw new Error('JWT_SECRET is not set')
+  if (process.env.NODE_ENV === 'production' && (s.length < 32 || s.startsWith('troque')))
+    throw new Error('JWT_SECRET needs a random value of 32+ characters in production')
   return new TextEncoder().encode(s)
 }
 

@@ -1,6 +1,6 @@
 # Documento de Requisitos: Conectando Social UFC
 
-Versão de 30/11/2026.
+Versão de 01/12/2026.
 
 O MVP tem 22 requisitos funcionais, 19 essenciais e 3 que podem ser cortados se o prazo apertar, distribuídos em 10 telas e 4 tabelas.
 
@@ -118,7 +118,7 @@ O cadastro guarda a organização e o contato uma vez, e a demanda só pergunta 
 | E-mail | E-mail | Sim |
 | Senha | Senha | Sim |
 | Organização | Texto curto | Sim |
-| Tipo de parceiro | Lista: ONG, associação ou coletivo; pequeno negócio ou MEI; escola; outra instituição de ensino; órgão público; setor da UFC; outro | Sim |
+| Tipo de parceiro | Lista: ONG, Associação, Coletivo, Cooperativa, Escola, Pequeno negócio, Empresa, Setor da UFC, Órgão público ou Outro | Sim |
 | Telefone ou WhatsApp | Texto curto | Não |
 
 Texto do termo, numa única caixa de confirmação no cadastro:
@@ -148,7 +148,7 @@ Mobile first vale para todas as telas, inclusive as do professor, e não só par
 | --- | --- |
 | RNF01 | Mobile first: cada tela é desenhada primeiro para celular (360 px de largura) e depois adaptada para tablet e desktop |
 | RNF02 | No celular: uma coluna, cards em vez de tabelas, ações principais ao alcance do polegar e áreas de toque de pelo menos 48 px |
-| RNF03 | Interface em português com componentes do MUI, o mesmo kit usado no protótipo do Figma |
+| RNF03 | Interface em português com Tailwind CSS e componentes do shadcn/ui, seguindo o protótipo do Figma |
 | RNF04 | Front-end em React + Vite; API REST em Node + Express; Prisma + PostgreSQL; tudo sobe com Docker Compose |
 | RNF05 | Senhas guardadas com hash (bcrypt ou argon2) e tokens de recuperação de senha também só com hash; nada em texto puro |
 | RNF06 | Toda permissão é verificada na API, e não só escondida na interface |
@@ -204,7 +204,7 @@ Quatro tabelas bastam, porque demanda e projeto são o mesmo registro. Os nomes 
 | role | Role | Aluno, professor ou parceiro |
 | course | String? | Só aluno: curso |
 | organization | String? | Só parceiro: organização |
-| partnerType | PartnerType? | Só parceiro: tipo de parceiro |
+| partnerType | String? | Só parceiro: tipo de parceiro, um dos valores da lista do cadastro |
 | phone | String? | Só parceiro: telefone ou WhatsApp |
 | termsAcceptedAt | DateTime? | Só parceiro: data do aceite do termo |
 | createdAt | DateTime | Data de criação |
@@ -262,7 +262,6 @@ Quatro tabelas bastam, porque demanda e projeto são o mesmo registro. Os nomes 
 | Role | STUDENT, PROFESSOR, PARTNER |
 | ProjectStatus | IN_REVIEW, REJECTED, AVAILABLE, AWAITING_APPROVAL, IN_PROGRESS, COMPLETED, CANCELED |
 | Phase | REQUIREMENTS, DESIGN, DEVELOPMENT, VALIDATION |
-| PartnerType | NGO, SMALL_BUSINESS, SCHOOL, EDUCATION_INSTITUTION, PUBLIC_AGENCY, UFC_SECTOR, OTHER |
 | AttachmentCategory | REQUIREMENTS, DESIGN, CODE, REPORT, OTHER |
 
 ## Roteiro de demonstração e ordem de corte

@@ -23,3 +23,8 @@ export type StudentLookup = {
   name: string
   email: string
 }
+
+/** Só os campos do perfil de cada papel; e-mail e senha têm fluxos próprios. */
+export type ProfileUpdatePayload = Partial<
+  Pick<User, 'name' | 'course' | 'organization' | 'partnerType' | 'phone'>
+>
